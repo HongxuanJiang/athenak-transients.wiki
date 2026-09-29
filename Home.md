@@ -1,5 +1,14 @@
 # athenak-transients
 
+<p align="center">
+  <a href="https://github.com/HongxuanJiang/athenak-transients/releases/download/v1.0.0/tde_fid_7pmb_1080p.mp4">
+    <img src="https://raw.githubusercontent.com/HongxuanJiang/athenak-transients/main/docs/media/tde_fid_7pmb.gif" width="480" alt="Gas density in the orbital plane of the fiducial tidal disruption run">
+  </a>
+  <br>
+  <em>Fiducial (FID) tidal disruption run: gas density in the orbital plane over 7&nbsp;P<sub>mb</sub>.
+  <a href="https://github.com/HongxuanJiang/athenak-transients/releases/download/v1.0.0/tde_fid_7pmb_1080p.mp4">Full movie (1080p)</a></em>
+</p>
+
 An extended version of AthenaK for GPU simulations of self-gravitating,
 radiation-pressure-dominated astrophysical flows, with tools that turn the output into
 synthetic observables.  Tidal disruption events are the first fully validated application

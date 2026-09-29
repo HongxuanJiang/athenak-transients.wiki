@@ -1,9 +1,9 @@
-> This page mirrors [`docs/TDE/radiative_transfer.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/radiative_transfer.md) in the repository, which is the authoritative version.
+> This page mirrors [`docs/athenak_rt.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/athenak_rt.md) in the repository, which is the authoritative version.
 
 # Radiative post-processing with `athenak_rt`
 
-`athenak_rt` (`athenak_rt`) computes line-of-sight luminosities, spectra, and
-image-plane maps from AthenaK `.bin` snapshots of a TDE run.  It is the post-processing
+`athenak_rt` (the top-level `athenak_rt/` directory) computes line-of-sight luminosities,
+spectra, and image-plane maps from AthenaK `.bin` snapshots, for example of a TDE run.  It is the post-processing
 described in the section "Radiative post-processing and synthetic observables" of
 Jiang et al. (ApJS).  The package reads a snapshot, resamples the finest AMR level of the
 dense gas onto a uniform Cartesian ray grid, recovers the gas temperature from the same
@@ -14,7 +14,7 @@ This is a post-processing tool for a hydrodynamic calculation without radiation.
 [Physics and limits](#physics-and-limits) before quoting luminosities.
 
 A shorter, module-level README is in
-[`athenak_rt/README.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/athenak_rt/README.md).
+[`athenak_rt/README.md`](athenak_rt).
 
 ## 1. Installation and requirements
 

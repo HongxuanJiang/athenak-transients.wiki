@@ -47,7 +47,7 @@ pressure.  The workflow has four stages.
 | 4. Fallback | The bound debris returns to the BH and is followed for several fallback times. | AMR with stream shells, localized adaptive time stepping (LAT) |
 
 A fifth step, outside the hydrodynamic code, computes synthetic observables from the
-snapshots with `athenak_rt` (see [`radiative_transfer.md`](TDE-Radiative-Transfer)).
+snapshots with `athenak_rt` (see [`docs/athenak_rt.md`](athenak_rt-User-Guide)).
 
 ## Physical setup and code units
 
@@ -438,7 +438,7 @@ Notes on resources.
 * Snapshots of the late stages are large, and the restart files needed by the chain are
   listed in the [example README](TDE-Example-Inputs).
 * Analysis and radiative post-processing run on CPUs.  `athenak_rt` needs about 10 GB at
-  `1024^3` ray samples, see [`radiative_transfer.md`](TDE-Radiative-Transfer#6-performance-and-memory).
+  `1024^3` ray samples, see [`docs/athenak_rt.md`](athenak_rt-User-Guide#6-performance-and-memory).
 
 ## How to cite
 
@@ -474,7 +474,7 @@ Please update the first entry with the volume and DOI once the paper is publishe
 The multigrid solver builds on Tomida & Stone (2023, ApJS 266, 7), LAT follows Liska et
 al. (2022, ApJS 263, 26), and the EOS uses Tomida et al. (2013), Chabrier et al. (2019,
 2021), and Timmes & Swesty (2000).  Cite these where relevant.  The post-processing
-package uses MESA opacity tables, see [`radiative_transfer.md`](TDE-Radiative-Transfer).
+package uses MESA opacity tables, see [`docs/athenak_rt.md`](athenak_rt-User-Guide).
 
 ## Related documents
 
@@ -483,7 +483,7 @@ package uses MESA opacity tables, see [`radiative_transfer.md`](TDE-Radiative-Tr
 | Example decks and commands | [`inputs/TDE_examples/README.md`](TDE-Example-Inputs) |
 | All `<problem>` and related keys | [`parameters.md`](TDE-Parameters) |
 | Outputs and analysis scripts | [`outputs_and_analysis.md`](TDE-Outputs-and-Analysis), [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/bin/README_ANALYSIS.md) |
-| Radiative post-processing | [`radiative_transfer.md`](TDE-Radiative-Transfer), [`athenak_rt/README.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/athenak_rt/README.md) |
+| Radiative post-processing | [`docs/athenak_rt.md`](athenak_rt-User-Guide), [`athenak_rt/README.md`](athenak_rt) |
 | Remap | [`../remap_usage.md`](Remap-Usage), [`../wiki/Remapping.md`](Remapping) |
 | LAT | [`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping), [`../lat_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/lat_implementation_note.pdf) |
 | Multigrid self-gravity | [`../wiki/Multigrid-Self-Gravity.md`](Multigrid-Self-Gravity) |

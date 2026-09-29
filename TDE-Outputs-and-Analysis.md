@@ -5,7 +5,7 @@
 This page describes the files that a `tde_external` run writes and the scripts in
 `scripts/TDE/bin/` that turn them into slices and budget diagnostics.  The radiative
 post-processing of snapshots is a separate package, described in
-[`radiative_transfer.md`](TDE-Radiative-Transfer).
+[`docs/athenak_rt.md`](athenak_rt-User-Guide).
 
 ## 1. What a run writes
 
@@ -272,4 +272,4 @@ documented in the script and in `bin/README_ANALYSIS.md`.
 
 For luminosities, spectra, and images use `athenak_rt`.  It reads the same
 `hydro_w` `.bin` files (only `dens` and `eint` are needed) and the EOS table named in the
-header.  See [`radiative_transfer.md`](TDE-Radiative-Transfer).
+header.  See [`docs/athenak_rt.md`](athenak_rt-User-Guide).

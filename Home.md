@@ -15,7 +15,7 @@ documentation.
   remapping and frame conversion, sink particles, and the TDE problem generator.
 * **`athenak_rt`: synthetic observables** from AthenaK snapshots (uniform or AMR):
   multifrequency H/He continuum transfer and grey reference modes, for any hydrodynamic
-  snapshot written with the tabulated LTE EOS.  See [TDE Radiative Transfer](TDE-Radiative-Transfer).
+  snapshot written with the tabulated LTE EOS.  See [athenak_rt](athenak_rt).
 
 For general use of AthenaK, see the
 [official AthenaK documentation](https://ias-astrophysics.github.io/athenak-docs) and the
@@ -29,12 +29,15 @@ For general use of AthenaK, see the
 
 ## Pages
 
+**Synthetic observables: `athenak_rt`**
+* [athenak_rt: overview](athenak_rt)
+* [athenak_rt: user guide](athenak_rt-User-Guide) (modes, options, tables, outputs, examples)
+
 **TDE workflow**
 * [TDE User Guide](TDE-User-Guide)
 * [TDE Example Inputs](TDE-Example-Inputs)
 * [TDE Parameters](TDE-Parameters)
 * [TDE Outputs and Analysis](TDE-Outputs-and-Analysis)
-* [TDE Radiative Transfer (`athenak_rt`)](TDE-Radiative-Transfer)
 
 **Components**
 * [Tabulated EOS](Tabulated-EOS), [EOS Tables](EOS-Tables), [Chabrier EOS Data](Chabrier-EOS-Data)

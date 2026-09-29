@@ -1,11 +1,14 @@
 **[Home](Home)**
 
+**Synthetic observables**
+* [athenak_rt](athenak_rt)
+* [athenak_rt user guide](athenak_rt-User-Guide)
+
 **TDE workflow**
 * [User Guide](TDE-User-Guide)
 * [Example Inputs](TDE-Example-Inputs)
 * [Parameters](TDE-Parameters)
 * [Outputs and Analysis](TDE-Outputs-and-Analysis)
-* [Radiative Transfer](TDE-Radiative-Transfer)
 
 **Components**
 * [Tabulated EOS](Tabulated-EOS)

@@ -1,4 +1,4 @@
-> This page mirrors [`docs/TDE/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/TDE/README.md) in the repository, which is the authoritative version.
+> This page mirrors [`docs/TDE/README.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/README.md) in the repository, which is the authoritative version.
 
 # TDE user guide
 
@@ -13,7 +13,7 @@ workflow of this repository.  The workflow is the one described in
 support only the TDE workflow of the paper: the `tde_external` problem generator and the
 components it uses, which are the tabulated H/He equation of state, EOS-balanced stellar
 initialization, multigrid self-gravity, the dual-energy formalism, localized adaptive
-time stepping, conservative remapping and frame conversion, and the `tde_rt`
+time stepping, conservative remapping and frame conversion, and the `athenak_rt`
 post-processing package.  For everything else in AthenaK, use the
 [official AthenaK documentation](https://ias-astrophysics.github.io/athenak-docs) and the
 [upstream repository](https://github.com/IAS-Astrophysics/athenak).
@@ -47,7 +47,7 @@ pressure.  The workflow has four stages.
 | 4. Fallback | The bound debris returns to the BH and is followed for several fallback times. | AMR with stream shells, localized adaptive time stepping (LAT) |
 
 A fifth step, outside the hydrodynamic code, computes synthetic observables from the
-snapshots with `tde_rt` (see [`radiative_transfer.md`](TDE-Radiative-Transfer)).
+snapshots with `athenak_rt` (see [`radiative_transfer.md`](TDE-Radiative-Transfer)).
 
 ## Physical setup and code units
 
@@ -104,7 +104,7 @@ With the defaults of the example decks (`mass_ratio = 1000`, `beta = 1`,
 | Eccentricity and inclination | `problem/ecc_bh` (`0 < e <= 1`), `problem/theta_bh` (degrees) | For `e < 1` the star starts at apoapsis. |
 | Explicit initial state | `problem/provide_params = true` with `x1..vz1` | State of the star relative to the BH. |
 | Star | `<units>` and `problem/star_radius` | The stellar mass is always `M0`, so set `mass_cgs` to the stellar mass, choose `length_cgs`, set `star_radius = R_* / length_cgs`, and set `time_cgs` from the formula above. The star must lie inside the density and temperature range of the EOS table, or the stellar solver stops with an error. |
-| Composition | a different EOS table | Generate it with `scripts/generate_lte_table.py`. Note that `tde_rt` assumes `X = 0.7`, `Y = 0.3`. |
+| Composition | a different EOS table | Generate it with `scripts/generate_lte_table.py`. Note that `athenak_rt` assumes `X = 0.7`, `Y = 0.3`. |
 
 The paper validates one configuration, a `1 Msun`, `1 Rsun` star, a `1000 Msun` BH,
 and `beta = 1`.  The framework is not tied to this choice, but other configurations
@@ -116,7 +116,7 @@ full list of keys is in [`parameters.md`](TDE-Parameters).
 The TDE workflow needs only the `tde_external` problem generator.
 
 ```bash
-git clone --recursive <repository URL> athenak
+git clone --recursive https://github.com/HongxuanJiang/athenak-transients.git athenak
 cd athenak
 cmake -S . -B build_tde -D PROBLEM=tde_external -D Athena_ENABLE_MPI=ON \
       -D Kokkos_ENABLE_CUDA=ON -D Kokkos_ARCH_VOLTA70=ON \
@@ -173,7 +173,7 @@ The table is a `640 x 640` grid in `ln(rho)` and `ln(T)`, for `X_H = 0.7` and
 generator job covers `0 <= log10(T / K) <= 10`.  The file format, the generator, and
 the checks are described in [`../eos_tables.md`](EOS-Tables) and
 [`../wiki/Tabulated-EOS.md`](Tabulated-EOS).  The design of the EOS
-is documented in [`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/eos_implementation_note.pdf).
+is documented in [`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/eos_implementation_note.pdf).
 
 Place the table where the decks find it.  The example decks use
 `table = ../chabrier2021_t13_helm_union_prad_640.table`, which is resolved relative to the
@@ -181,7 +181,7 @@ directory in which you start the code, one level above each step directory.  A r
 path is tried in the working directory first, then under `$ATHENAK_DATA`, then under
 `<source tree>/data`.  You can also override the path on the command line, for example
 `hydro/table=/path/to/chabrier2021_t13_helm_union_prad_640.table`, and the other tools
-accept the same file through `--eos-table` (`tde_rt`) or the path in the snapshot header
+accept the same file through `--eos-table` (`athenak_rt`) or the path in the snapshot header
 (plot scripts).
 
 Two more tables are only needed by tools.  The chemistry plots of
@@ -190,7 +190,7 @@ Two more tables are only needed by tools.  The chemistry plots of
 
 ## Quick start
 
-The five input files in [`inputs/TDE_examples/`](https://github.com/HongxuanJiang/athenak-tde/tree/main/inputs/TDE_examples) reproduce the
+The five input files in [`inputs/TDE_examples/`](https://github.com/HongxuanJiang/athenak-transients/tree/main/inputs/TDE_examples) reproduce the
 fiducial (FID) calculation of the paper, and
 [`inputs/TDE_examples/README.md`](TDE-Example-Inputs) has the commands
 and file names.  Each step starts from the last restart file of the previous step.
@@ -245,7 +245,7 @@ table.  This avoids the closure mismatch of a polytropic star mapped onto a tabu
 EOS.  A short velocity damping (`relax_damp`, `relax_tau`, `relax_t_end`, `relax_radius`)
 removes the residual motion of the discretized star in the first `0.2 t0`.  The mode
 `legacy_polytrope` builds a Lane-Emden star instead.  See
-[`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/eos_implementation_note.pdf) and the section
+[`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/eos_implementation_note.pdf) and the section
 "EOS-balanced stellar initialization" of the paper.
 
 ### Translating frame and BH potential
@@ -368,7 +368,7 @@ mixed-step interfaces is enforced with time-integrated flux corrections, includi
 gravitational work.  In the production benchmark of the paper LAT reduces the number of
 MeshBlock updates by 85% and increases the throughput by a factor of 3.1.  Details:
 [`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping) and
-[`../lat_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/lat_implementation_note.pdf).
+[`../lat_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/lat_implementation_note.pdf).
 
 **LAT for MHD and GRMHD.** In this release, LAT is available for hydrodynamics, including self-gravity. The development version of the code also supports LAT for MHD and GRMHD, including GRMHD on dynamical spacetimes. These paths are not included in this public release; they are available on request from Hong-Xuan Jiang (masterjoe2000@outlook.com).
 
@@ -437,7 +437,7 @@ Notes on resources.
 * One rank per GPU.  The paper runs used one node with ten 16 GB V100 GPUs.
 * Snapshots of the late stages are large, and the restart files needed by the chain are
   listed in the [example README](TDE-Example-Inputs).
-* Analysis and radiative post-processing run on CPUs.  `tde_rt` needs about 10 GB at
+* Analysis and radiative post-processing run on CPUs.  `athenak_rt` needs about 10 GB at
   `1024^3` ray samples, see [`radiative_transfer.md`](TDE-Radiative-Transfer#6-performance-and-memory).
 
 ## How to cite
@@ -482,10 +482,10 @@ package uses MESA opacity tables, see [`radiative_transfer.md`](TDE-Radiative-Tr
 |---|---|
 | Example decks and commands | [`inputs/TDE_examples/README.md`](TDE-Example-Inputs) |
 | All `<problem>` and related keys | [`parameters.md`](TDE-Parameters) |
-| Outputs and analysis scripts | [`outputs_and_analysis.md`](TDE-Outputs-and-Analysis), [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/TDE/bin/README_ANALYSIS.md) |
-| Radiative post-processing | [`radiative_transfer.md`](TDE-Radiative-Transfer), [`tde_rt/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/tde_rt/README.md) |
+| Outputs and analysis scripts | [`outputs_and_analysis.md`](TDE-Outputs-and-Analysis), [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/bin/README_ANALYSIS.md) |
+| Radiative post-processing | [`radiative_transfer.md`](TDE-Radiative-Transfer), [`athenak_rt/README.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/athenak_rt/README.md) |
 | Remap | [`../remap_usage.md`](Remap-Usage), [`../wiki/Remapping.md`](Remapping) |
-| LAT | [`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping), [`../lat_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/lat_implementation_note.pdf) |
+| LAT | [`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping), [`../lat_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/lat_implementation_note.pdf) |
 | Multigrid self-gravity | [`../wiki/Multigrid-Self-Gravity.md`](Multigrid-Self-Gravity) |
-| Tabulated EOS | [`../wiki/Tabulated-EOS.md`](Tabulated-EOS), [`../eos_tables.md`](EOS-Tables), [`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/eos_implementation_note.pdf) |
+| Tabulated EOS | [`../wiki/Tabulated-EOS.md`](Tabulated-EOS), [`../eos_tables.md`](EOS-Tables), [`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/eos_implementation_note.pdf) |
 | Dual energy | [`../wiki/Dual-Energy.md`](Dual-Energy) |

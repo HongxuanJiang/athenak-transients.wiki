@@ -1,4 +1,4 @@
-> This page mirrors [`docs/TDE/outputs_and_analysis.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/TDE/outputs_and_analysis.md) in the repository, which is the authoritative version.
+> This page mirrors [`docs/TDE/outputs_and_analysis.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/outputs_and_analysis.md) in the repository, which is the authoritative version.
 
 # Outputs and analysis of TDE runs
 
@@ -81,7 +81,7 @@ by `StoreTDEExternalMetadata`).  A restart and every remap read them back
 (`RestoreLiveBHMetadata`), so the trajectory continues through the whole chain.  The
 example decks do not write the `.user.hst` file, so to follow the BH as a time series read
 the header of the snapshots (the analysis scripts do this), or add the option described
-above.  `tde_rt` and `scripts/TDE/bin/analyze_tde.py` use the BH position from the header.
+above.  `athenak_rt` and `scripts/TDE/bin/analyze_tde.py` use the BH position from the header.
 Do not set these keys by hand.
 
 ### Restart files
@@ -173,7 +173,7 @@ averaged radial density profiles.
 
 `scripts/TDE/bin/analyze_tde.py` reads `hydro_w` snapshots one at a time and writes
 compact ASCII files with BH-centered distributions.  The full description, the file
-formats, and the caveats are in [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/TDE/bin/README_ANALYSIS.md).  This
+formats, and the caveats are in [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/bin/README_ANALYSIS.md).  This
 section gives the commands and the practical points.
 
 Requirements: Python 3 with numpy and numba.  `plot_analysis.py` also needs matplotlib.
@@ -242,7 +242,7 @@ Practical points.
 * **Interpretation.**  Sink and outer losses are proxies from snapshot-local shells,
   because the dumps carry no face fluxes, and the in-domain histograms are not the full
   late-time distribution.  Read the "Scientific Caution" section of
-  [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/TDE/bin/README_ANALYSIS.md) before quoting numbers.  The
+  [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/bin/README_ANALYSIS.md) before quoting numbers.  The
   energy-inferred fallback curves are not direct sink accretion rates, as stated in the
   paper.
 
@@ -270,6 +270,6 @@ documented in the script and in `bin/README_ANALYSIS.md`.
 
 ## 4. Snapshots to synthetic observables
 
-For luminosities, spectra, and images use `tde_rt`.  It reads the same
+For luminosities, spectra, and images use `athenak_rt`.  It reads the same
 `hydro_w` `.bin` files (only `dens` and `eint` are needed) and the EOS table named in the
 header.  See [`radiative_transfer.md`](TDE-Radiative-Transfer).

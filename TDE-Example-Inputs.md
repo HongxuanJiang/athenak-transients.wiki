@@ -1,4 +1,4 @@
-> This page mirrors [`inputs/TDE_examples/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/inputs/TDE_examples/README.md) in the repository, which is the authoritative version.
+> This page mirrors [`inputs/TDE_examples/README.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/inputs/TDE_examples/README.md) in the repository, which is the authoritative version.
 
 # TDE example inputs
 
@@ -116,6 +116,6 @@ more ranks.
 
 ## Synthetic observables
 
-`tde_rt` computes line-of-sight luminosities, spectra, and images from the
+`athenak_rt` computes line-of-sight luminosities, spectra, and images from the
 `bin/*.bin` snapshots with the multifrequency H/He continuum transfer of Sec. 9 and
-the grey reference modes.  See `tde_rt/README.md`.
+the grey reference modes.  See `athenak_rt/README.md`.

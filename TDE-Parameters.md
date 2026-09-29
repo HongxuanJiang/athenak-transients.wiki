@@ -1,4 +1,4 @@
-> This page mirrors [`docs/TDE/parameters.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/TDE/parameters.md) in the repository, which is the authoritative version.
+> This page mirrors [`docs/TDE/parameters.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/parameters.md) in the repository, which is the authoritative version.
 
 # Parameter reference for `tde_external`
 
@@ -126,7 +126,7 @@ not use it.
 | `problem/bh_inner_boundary` | bool | `true` | Enables the excised sink region around the BH. Cells inside `bh_excise_radius` are reset to the floor state with zero momentum, and only inward flux is accepted. | `src/pgen/tde_external.cpp` |
 | `problem/bh_excise_radius` | real | `0.5` | Radius of the excised region. Must be `> 0` if `bh_inner_boundary = true`. The example decks use `0.2` (0.4 Rsun). | `src/pgen/tde_external.cpp` |
 
-The excision radius is also stored in each output file header.  `tde_rt` and the
+The excision radius is also stored in each output file header.  `athenak_rt` and the
 analysis scripts read it from there (see
 [`outputs_and_analysis.md`](TDE-Outputs-and-Analysis)).
 

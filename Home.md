@@ -1,11 +1,11 @@
-# athenak-tde
+# athenak-transients
 
 An extended version of AthenaK for GPU simulations of self-gravitating,
 radiation-pressure-dominated astrophysical flows, with tools that turn the output into
 synthetic observables.  Tidal disruption events are the first fully validated application
 (Jiang et al., *An End-to-End Numerical Framework for Tidal Disruption Events with AthenaK*,
 ApJS); the components are not specific to TDEs.  The code is in the
-[repository](https://github.com/HongxuanJiang/athenak-tde); these pages mirror its
+[repository](https://github.com/HongxuanJiang/athenak-transients); these pages mirror its
 documentation.
 
 ## Highlights
@@ -13,7 +13,7 @@ documentation.
 * **End-to-end simulations on GPUs**: tabulated H/He EOS with radiation pressure,
   multigrid self-gravity, dual energy, localized adaptive time stepping (LAT), conservative
   remapping and frame conversion, sink particles, and the TDE problem generator.
-* **`tde_rt`: synthetic observables** from AthenaK snapshots (uniform or AMR):
+* **`athenak_rt`: synthetic observables** from AthenaK snapshots (uniform or AMR):
   multifrequency H/He continuum transfer and grey reference modes, for any hydrodynamic
   snapshot written with the tabulated LTE EOS.  See [TDE Radiative Transfer](TDE-Radiative-Transfer).
 
@@ -34,7 +34,7 @@ For general use of AthenaK, see the
 * [TDE Example Inputs](TDE-Example-Inputs)
 * [TDE Parameters](TDE-Parameters)
 * [TDE Outputs and Analysis](TDE-Outputs-and-Analysis)
-* [TDE Radiative Transfer (`tde_rt`)](TDE-Radiative-Transfer)
+* [TDE Radiative Transfer (`athenak_rt`)](TDE-Radiative-Transfer)
 
 **Components**
 * [Tabulated EOS](Tabulated-EOS), [EOS Tables](EOS-Tables), [Chabrier EOS Data](Chabrier-EOS-Data)

@@ -1,4 +1,4 @@
-> This page mirrors [`docs/wiki/Remapping.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/wiki/Remapping.md) in the repository, which is the authoritative version.
+> This page mirrors [`docs/wiki/Remapping.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Remapping.md) in the repository, which is the authoritative version.
 
 # Remapping
 

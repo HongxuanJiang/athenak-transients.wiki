@@ -1,8 +1,8 @@
-> This page mirrors [`docs/TDE/radiative_transfer.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/TDE/radiative_transfer.md) in the repository, which is the authoritative version.
+> This page mirrors [`docs/TDE/radiative_transfer.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/radiative_transfer.md) in the repository, which is the authoritative version.
 
-# Radiative post-processing with `tde_rt`
+# Radiative post-processing with `athenak_rt`
 
-`tde_rt` (`tde_rt`) computes line-of-sight luminosities, spectra, and
+`athenak_rt` (`athenak_rt`) computes line-of-sight luminosities, spectra, and
 image-plane maps from AthenaK `.bin` snapshots of a TDE run.  It is the post-processing
 described in the section "Radiative post-processing and synthetic observables" of
 Jiang et al. (ApJS).  The package reads a snapshot, resamples the finest AMR level of the
@@ -14,7 +14,7 @@ This is a post-processing tool for a hydrodynamic calculation without radiation.
 [Physics and limits](#physics-and-limits) before quoting luminosities.
 
 A shorter, module-level README is in
-[`tde_rt/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/tde_rt/README.md).
+[`athenak_rt/README.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/athenak_rt/README.md).
 
 ## 1. Installation and requirements
 
@@ -24,7 +24,7 @@ the repository root, or put the repository root on `PYTHONPATH`.
 ```bash
 python3 -m pip install numpy numba h5py      # add pytest to run the tests
 cd /path/to/athenak
-python3 -m tde_rt --help
+python3 -m athenak_rt --help
 ```
 
 | Requirement | Used for |
@@ -40,14 +40,14 @@ Data needed at run time.
 |---|---|---|
 | Snapshot | `bin/<basename>.hydro_w.NNNNN.bin` | Must contain `dens` and `eint` and the input parameters in its header |
 | EOS table | the file that the run used, for example `chabrier2021_t13_helm_union_prad_640.table` | Not in git. Download it from the release assets or regenerate it with `scripts/generate_lte_table.py` (see [`README.md`](TDE-User-Guide#equation-of-state-table)) |
-| Opacity tables | `tde_rt/data/gs98_z0.02_x0.7.data`, `lowT_fa05_gs98_z0.02_x0.7.data` | Included. MESA `kap` files for `X = 0.7`, `Z = 0.02` (OPAL type 1 and Ferguson et al. 2005 low-temperature), see `tde_rt/data/NOTICE` |
+| Opacity tables | `athenak_rt/data/gs98_z0.02_x0.7.data`, `lowT_fa05_gs98_z0.02_x0.7.data` | Included. MESA `kap` files for `X = 0.7`, `Z = 0.02` (OPAL type 1 and Ferguson et al. 2005 low-temperature), see `athenak_rt/data/NOTICE` |
 
-The EOS table is looked up in this order (`tde_rt/eos.py`).
+The EOS table is looked up in this order (`athenak_rt/eos.py`).
 
 1. `--eos-table PATH`, which must exist.
 2. The path recorded in the snapshot header (`<hydro>/table`), if that file exists on the
    machine.  The decks use a path relative to the run directory (`../chabrier...`),
-   which only resolves if you start `tde_rt` from a directory where it points to the
+   which only resolves if you start `athenak_rt` from a directory where it points to the
    table.
 3. The basename of the header path inside `$ATHENAK_EOS_TABLE_DIR`.
 
@@ -105,7 +105,7 @@ the Rosseland mean and the emission emerges from cooler, outer layers.
 ## 3. Command line
 
 ```
-python3 -m tde_rt SNAPSHOT.bin [SNAPSHOT.bin ...] [options]
+python3 -m athenak_rt SNAPSHOT.bin [SNAPSHOT.bin ...] [options]
 ```
 
 Several snapshots can be given.  They are processed in order of their file number, and a
@@ -117,7 +117,7 @@ light curve and a stacked summary are written across them.
 | `--direction` | `z` | Line of sight, `x y z -x -y -z` |
 | `--image-size` | `1024` | Pixels across the image plane, must be `>= 2` |
 | `--los-steps` | `1024` | Samples along the line of sight, must be `>= 2` |
-| `--out` | `tde_rt_output` | Output directory |
+| `--out` | `athenak_rt_output` | Output directory |
 | `--eos-table` | from header | EOS table, see Sec. 1 |
 | `--mesa-high-t` | `data/gs98_z0.02_x0.7.data` | MESA/OPAL high-temperature opacity table |
 | `--mesa-low-t` | `data/lowT_fa05_gs98_z0.02_x0.7.data` | MESA low-temperature opacity table |
@@ -171,7 +171,7 @@ Structure of the per-snapshot HDF5 file.
 
 The bands are `nir_J`, `nir_H`, `nir_K` (1250, 1650, 2200 nm), `optical_u`, `_g`, `_r`,
 `_i` (355, 475, 622, 763 nm), `uv_UVW1`, `uv_UVM2`, `uv_UVW2`, `uv_FUV150` (260, 224.6,
-192.8, 150 nm), and `xray_0p3keV`, `xray_1keV`, `xray_2keV` (`tde_rt/bands.py`).
+192.8, 150 nm), and `xray_0p3keV`, `xray_1keV`, `xray_2keV` (`athenak_rt/bands.py`).
 
 Reading a result.
 
@@ -202,17 +202,17 @@ SNAP=/path/to/run/bin/TDEExternalLTEPrad.hydro_w.NNNNN.bin
 EOS=/path/to/chabrier2021_t13_helm_union_prad_640.table
 
 # multifrequency continuum transfer, face-on (from +z) and in-plane (from -y)
-python3 -m tde_rt $SNAP --mode multifreq --direction z \
+python3 -m athenak_rt $SNAP --mode multifreq --direction z \
     --image-size 1024 --los-steps 1024 --eos-table $EOS \
     --density-threshold-factor 10 --threads 16 --out rt_out
-python3 -m tde_rt $SNAP --mode multifreq --direction=-y \
+python3 -m athenak_rt $SNAP --mode multifreq --direction=-y \
     --image-size 1024 --los-steps 1024 --eos-table $EOS \
     --density-threshold-factor 10 --threads 16 --out rt_out
 
 # grey tau = 1 photosphere as the reference
-python3 -m tde_rt $SNAP --mode tau1 --direction z \
+python3 -m athenak_rt $SNAP --mode tau1 --direction z \
     --image-size 1024 --los-steps 1024 --eos-table $EOS --threads 16 --out rt_out
-python3 -m tde_rt $SNAP --mode tau1 --direction=-y \
+python3 -m athenak_rt $SNAP --mode tau1 --direction=-y \
     --image-size 1024 --los-steps 1024 --eos-table $EOS --threads 16 --out rt_out
 ```
 
@@ -235,7 +235,7 @@ multifrequency luminosity by less than 3%.
 A quick test at low resolution takes a fraction of the cost.
 
 ```bash
-python3 -m tde_rt $SNAP --mode multifreq --direction z --image-size 192 --los-steps 192 \
+python3 -m athenak_rt $SNAP --mode multifreq --direction z --image-size 192 --los-steps 192 \
     --eos-table $EOS --out rt_test
 ```
 
@@ -243,7 +243,7 @@ A time-ordered sequence of snapshots gives a light curve for one line of sight. 
 light curve is written to `rt_lightcurve_multifreq_z.dat` in `--out`.
 
 ```bash
-python3 -m tde_rt /path/to/run/bin/TDEExternalLTEPrad.hydro_w.0032?.bin \
+python3 -m athenak_rt /path/to/run/bin/TDEExternalLTEPrad.hydro_w.0032?.bin \
     --mode multifreq --direction z --eos-table $EOS --out rt_lc
 ```
 
@@ -254,16 +254,16 @@ peak of the flare.
 
 ```python
 from pathlib import Path
-import tde_rt
+import athenak_rt
 
-settings = tde_rt.RTSettings(mode="multifreq", direction="-y", image_size=512, los_steps=512,
+settings = athenak_rt.RTSettings(mode="multifreq", direction="-y", image_size=512, los_steps=512,
                              eos_table=Path("chabrier2021_t13_helm_union_prad_640.table"),
                              output_dir=Path("rt_out"))
-results = tde_rt.run(settings, [Path("snapshot.bin")])
+results = athenak_rt.run(settings, [Path("snapshot.bin")])
 print(results[0].luminosity, results[0].hdf5_path)
 ```
 
-`tde_rt.process_snapshot` handles one snapshot, and the kernels in `tde_rt.transfer`
+`athenak_rt.process_snapshot` handles one snapshot, and the kernels in `athenak_rt.transfer`
 accept any `(nz, ny, nx)` cube of density in g/cm^3 and temperature in K.
 
 ## 6. Performance and memory
@@ -288,15 +288,15 @@ accept any `(nz, ny, nx)` cube of density in g/cm^3 and temperature in K.
 
 ## 7. Tests
 
-The tests are in `tde_rt/tests` and need pytest, numpy, numba, and h5py.  They
+The tests are in `athenak_rt/tests` and need pytest, numpy, numba, and h5py.  They
 do not need an EOS table or a simulation snapshot.
 
 ```bash
 cd /path/to/athenak
-python3 -m pytest tde_rt/tests
+python3 -m pytest athenak_rt/tests
 ```
 
-Running `pytest tde_rt/tests` from the repository root also works, because
+Running `pytest athenak_rt/tests` from the repository root also works, because
 `conftest.py` adds the repository root to the path.  The tests cover analytic uniform and
 two-layer slabs (formal solution, `tau`-stop truncation, the `tau = 1` photosphere, all
 six directions), the multifrequency kernel against per-frequency analytic slabs with
@@ -309,7 +309,7 @@ synthetic two-level AMR snapshot with a synthetic EOS table.
 The results are LTE post-processing estimates, and the following limits apply.
 
 * **No radiation in the simulation.**  The hydrodynamic calculation is adiabatic and
-  omits radiative cooling.  `tde_rt` does not evolve radiation energy or momentum, does
+  omits radiative cooling.  `athenak_rt` does not evolve radiation energy or momentum, does
   not enforce a radiative energy budget, and does not include photon trapping or
   advection or radiative feedback on the dynamics.  When the emitted power is comparable
   to the dissipation rate, as at the epoch of the paper's example, cooling would not be
@@ -324,7 +324,7 @@ The results are LTE post-processing estimates, and the following limits apply.
   and not through a full scattering solution.
 * **Composition.**  The grey modes use MESA opacities for `X = 0.7`, `Z = 0.02`, which
   is inconsistent with the metal-free H/He EOS of the hydrodynamics.  The multifrequency
-  mode uses `X = 0.7`, `Y = 0.3` in its Saha solver (fixed in `tde_rt/constants.py`),
+  mode uses `X = 0.7`, `Y = 0.3` in its Saha solver (fixed in `athenak_rt/constants.py`),
   which matches the standard EOS table.  Do not use the multifrequency mode with a
   table of another composition without changing these constants.
 * **Debris versus atmosphere.**  The snapshots contain no passive scalar that separates
@@ -347,4 +347,4 @@ AthenaK output.  Opacities come from MESA (Paxton et al. 2011, 2013, 2015, 2018,
 including OPAL tables (Iglesias & Rogers 1996) and the low-temperature tables of
 Ferguson et al. (2005), for the Grevesse & Sauval (1998) mixture.  Credit these sources
 when you use results derived from the bundled tables (see
-`tde_rt/data/NOTICE`).
+`athenak_rt/data/NOTICE`).

@@ -1,4 +1,4 @@
-> This page mirrors [`scripts/chabrier2021_data/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/scripts/chabrier2021_data/README.md) in the repository, which is the authoritative version.
+> This page mirrors [`scripts/chabrier2021_data/README.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/scripts/chabrier2021_data/README.md) in the repository, which is the authoritative version.
 
 # Chabrier et al. dense H/He EOS tables (not included)
 

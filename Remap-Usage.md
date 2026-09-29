@@ -1,4 +1,4 @@
-> This page mirrors [`docs/remap_usage.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/remap_usage.md) in the repository, which is the authoritative version.
+> This page mirrors [`docs/remap_usage.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/remap_usage.md) in the repository, which is the authoritative version.
 
 # Universal restart remap (`src/remap/`) — usage
 

@@ -47,7 +47,7 @@ pressure.  The workflow has four stages.
 | 4. Fallback | The bound debris returns to the BH and is followed for several fallback times. | AMR with stream shells, localized adaptive time stepping (LAT) |
 
 A fifth step, outside the hydrodynamic code, computes synthetic observables from the
-snapshots with `vis/python/tde_rt` (see [`radiative_transfer.md`](TDE-Radiative-Transfer)).
+snapshots with `tde_rt` (see [`radiative_transfer.md`](TDE-Radiative-Transfer)).
 
 ## Physical setup and code units
 
@@ -483,7 +483,7 @@ package uses MESA opacity tables, see [`radiative_transfer.md`](TDE-Radiative-Tr
 | Example decks and commands | [`inputs/TDE_examples/README.md`](TDE-Example-Inputs) |
 | All `<problem>` and related keys | [`parameters.md`](TDE-Parameters) |
 | Outputs and analysis scripts | [`outputs_and_analysis.md`](TDE-Outputs-and-Analysis), [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/TDE/bin/README_ANALYSIS.md) |
-| Radiative post-processing | [`radiative_transfer.md`](TDE-Radiative-Transfer), [`vis/python/tde_rt/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/vis/python/tde_rt/README.md) |
+| Radiative post-processing | [`radiative_transfer.md`](TDE-Radiative-Transfer), [`tde_rt/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/tde_rt/README.md) |
 | Remap | [`../remap_usage.md`](Remap-Usage), [`../wiki/Remapping.md`](Remapping) |
 | LAT | [`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping), [`../lat_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-tde/blob/main/docs/lat_implementation_note.pdf) |
 | Multigrid self-gravity | [`../wiki/Multigrid-Self-Gravity.md`](Multigrid-Self-Gravity) |

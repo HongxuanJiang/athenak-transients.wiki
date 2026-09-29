@@ -2,7 +2,7 @@
 
 # Radiative post-processing with `tde_rt`
 
-`tde_rt` (`vis/python/tde_rt`) computes line-of-sight luminosities, spectra, and
+`tde_rt` (`tde_rt`) computes line-of-sight luminosities, spectra, and
 image-plane maps from AthenaK `.bin` snapshots of a TDE run.  It is the post-processing
 described in the section "Radiative post-processing and synthetic observables" of
 Jiang et al. (ApJS).  The package reads a snapshot, resamples the finest AMR level of the
@@ -14,16 +14,16 @@ This is a post-processing tool for a hydrodynamic calculation without radiation.
 [Physics and limits](#physics-and-limits) before quoting luminosities.
 
 A shorter, module-level README is in
-[`vis/python/tde_rt/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/vis/python/tde_rt/README.md).
+[`tde_rt/README.md`](https://github.com/HongxuanJiang/athenak-tde/blob/main/tde_rt/README.md).
 
 ## 1. Installation and requirements
 
 The package is pure Python and is not installed into the environment.  Run it from
-`vis/python`, or put that directory on `PYTHONPATH`.
+the repository root, or put the repository root on `PYTHONPATH`.
 
 ```bash
 python3 -m pip install numpy numba h5py      # add pytest to run the tests
-cd /path/to/athenak/vis/python
+cd /path/to/athenak
 python3 -m tde_rt --help
 ```
 
@@ -40,9 +40,9 @@ Data needed at run time.
 |---|---|---|
 | Snapshot | `bin/<basename>.hydro_w.NNNNN.bin` | Must contain `dens` and `eint` and the input parameters in its header |
 | EOS table | the file that the run used, for example `chabrier2021_t13_helm_union_prad_640.table` | Not in git. Download it from the release assets or regenerate it with `scripts/generate_lte_table.py` (see [`README.md`](TDE-User-Guide#equation-of-state-table)) |
-| Opacity tables | `vis/python/tde_rt/data/gs98_z0.02_x0.7.data`, `lowT_fa05_gs98_z0.02_x0.7.data` | Included. MESA `kap` files for `X = 0.7`, `Z = 0.02` (OPAL type 1 and Ferguson et al. 2005 low-temperature), see `vis/python/tde_rt/data/NOTICE` |
+| Opacity tables | `tde_rt/data/gs98_z0.02_x0.7.data`, `lowT_fa05_gs98_z0.02_x0.7.data` | Included. MESA `kap` files for `X = 0.7`, `Z = 0.02` (OPAL type 1 and Ferguson et al. 2005 low-temperature), see `tde_rt/data/NOTICE` |
 
-The EOS table is looked up in this order (`vis/python/tde_rt/eos.py`).
+The EOS table is looked up in this order (`tde_rt/eos.py`).
 
 1. `--eos-table PATH`, which must exist.
 2. The path recorded in the snapshot header (`<hydro>/table`), if that file exists on the
@@ -171,7 +171,7 @@ Structure of the per-snapshot HDF5 file.
 
 The bands are `nir_J`, `nir_H`, `nir_K` (1250, 1650, 2200 nm), `optical_u`, `_g`, `_r`,
 `_i` (355, 475, 622, 763 nm), `uv_UVW1`, `uv_UVM2`, `uv_UVW2`, `uv_FUV150` (260, 224.6,
-192.8, 150 nm), and `xray_0p3keV`, `xray_1keV`, `xray_2keV` (`vis/python/tde_rt/bands.py`).
+192.8, 150 nm), and `xray_0p3keV`, `xray_1keV`, `xray_2keV` (`tde_rt/bands.py`).
 
 Reading a result.
 
@@ -197,7 +197,7 @@ replace `SNAP` by a snapshot of your own run.  The example FID chain of
 snapshots that can be processed the same way.
 
 ```bash
-cd /path/to/athenak/vis/python
+cd /path/to/athenak
 SNAP=/path/to/run/bin/TDEExternalLTEPrad.hydro_w.NNNNN.bin
 EOS=/path/to/chabrier2021_t13_helm_union_prad_640.table
 
@@ -288,16 +288,16 @@ accept any `(nz, ny, nx)` cube of density in g/cm^3 and temperature in K.
 
 ## 7. Tests
 
-The tests are in `vis/python/tde_rt/tests` and need pytest, numpy, numba, and h5py.  They
+The tests are in `tde_rt/tests` and need pytest, numpy, numba, and h5py.  They
 do not need an EOS table or a simulation snapshot.
 
 ```bash
-cd /path/to/athenak/vis/python
+cd /path/to/athenak
 python3 -m pytest tde_rt/tests
 ```
 
-Running `pytest vis/python/tde_rt/tests` from the repository root also works, because
-`conftest.py` adds `vis/python` to the path.  The tests cover analytic uniform and
+Running `pytest tde_rt/tests` from the repository root also works, because
+`conftest.py` adds the repository root to the path.  The tests cover analytic uniform and
 two-layer slabs (formal solution, `tau`-stop truncation, the `tau = 1` photosphere, all
 six directions), the multifrequency kernel against per-frequency analytic slabs with
 and without scattering, the grey-limit identity, Saha charge neutrality and ionization
@@ -324,7 +324,7 @@ The results are LTE post-processing estimates, and the following limits apply.
   and not through a full scattering solution.
 * **Composition.**  The grey modes use MESA opacities for `X = 0.7`, `Z = 0.02`, which
   is inconsistent with the metal-free H/He EOS of the hydrodynamics.  The multifrequency
-  mode uses `X = 0.7`, `Y = 0.3` in its Saha solver (fixed in `vis/python/tde_rt/constants.py`),
+  mode uses `X = 0.7`, `Y = 0.3` in its Saha solver (fixed in `tde_rt/constants.py`),
   which matches the standard EOS table.  Do not use the multifrequency mode with a
   table of another composition without changing these constants.
 * **Debris versus atmosphere.**  The snapshots contain no passive scalar that separates
@@ -347,4 +347,4 @@ AthenaK output.  Opacities come from MESA (Paxton et al. 2011, 2013, 2015, 2018,
 including OPAL tables (Iglesias & Rogers 1996) and the low-temperature tables of
 Ferguson et al. (2005), for the Grevesse & Sauval (1998) mixture.  Credit these sources
 when you use results derived from the bundled tables (see
-`vis/python/tde_rt/data/NOTICE`).
+`tde_rt/data/NOTICE`).

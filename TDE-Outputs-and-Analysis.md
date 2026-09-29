@@ -270,6 +270,6 @@ documented in the script and in `bin/README_ANALYSIS.md`.
 
 ## 4. Snapshots to synthetic observables
 
-For luminosities, spectra, and images use `vis/python/tde_rt`.  It reads the same
+For luminosities, spectra, and images use `tde_rt`.  It reads the same
 `hydro_w` `.bin` files (only `dens` and `eint` are needed) and the EOS table named in the
 header.  See [`radiative_transfer.md`](TDE-Radiative-Transfer).

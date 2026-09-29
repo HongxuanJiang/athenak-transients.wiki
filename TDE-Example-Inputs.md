@@ -116,6 +116,6 @@ more ranks.
 
 ## Synthetic observables
 
-`vis/python/tde_rt` computes line-of-sight luminosities, spectra, and images from the
+`tde_rt` computes line-of-sight luminosities, spectra, and images from the
 `bin/*.bin` snapshots with the multifrequency H/He continuum transfer of Sec. 9 and
-the grey reference modes.  See `vis/python/tde_rt/README.md`.
+the grey reference modes.  See `tde_rt/README.md`.

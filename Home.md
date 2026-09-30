@@ -25,9 +25,10 @@ documentation.
   remapping and frame conversion, sink particles, and the TDE problem generator.
 * **`athenak_rt`: synthetic observables** from AthenaK snapshots (uniform or AMR):
   multifrequency H/He continuum transfer and grey reference modes, for any hydrodynamic
-  snapshot written with the tabulated LTE EOS.  It is built on the photospheric method of
+  snapshot written with the tabulated LTE EOS.  Its radiative transfer follows the
+  photospheric method of
   [Yang et al. (2026, ApJ, 998, 118)](https://ui.adsabs.harvard.edu/abs/2026ApJ...998..118Y);
-  if you use it, please cite Yang et al. (2026) and Jiang et al. (2026).
+  publications that use it should cite Yang et al. (2026) and Jiang et al. (2026).
   See [athenak_rt](athenak_rt).
 
 For general use of AthenaK, see the

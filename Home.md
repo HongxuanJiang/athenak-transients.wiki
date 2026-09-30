@@ -6,8 +6,8 @@
   </a>
   <br>
   <em>Fiducial (FID) tidal disruption run: gas density in the orbital plane over 7&nbsp;P<sub>mb</sub>.
-  <br><strong><a href="https://youtu.be/Roow6KcmfUI">&#9654; Watch the full movie on YouTube (4K)</a></strong>
-  &middot; download <a href="https://github.com/HongxuanJiang/athenak-transients/releases/download/v1.0.0/tde_fid_7pmb_1080p.mp4">1080p MP4</a></em>
+  <a href="https://youtu.be/Roow6KcmfUI">YouTube</a> &middot;
+  <a href="https://github.com/HongxuanJiang/athenak-transients/releases/download/v1.0.0/tde_fid_7pmb_full.mp4">original-resolution MP4</a></em>
 </p>
 
 An extended version of AthenaK for GPU simulations of self-gravitating,

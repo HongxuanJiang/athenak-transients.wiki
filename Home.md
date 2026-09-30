@@ -14,7 +14,7 @@ An extended version of AthenaK for GPU simulations of self-gravitating,
 radiation-pressure-dominated astrophysical flows, with tools that turn the output into
 synthetic observables.  Tidal disruption events are the first fully validated application
 (Jiang et al., *An End-to-End Numerical Framework for Tidal Disruption Events with AthenaK*,
-ApJS); the components are not specific to TDEs.  The code is in the
+ApJS, [arXiv:2609.37859](https://arxiv.org/abs/2609.37859)); the components are not specific to TDEs.  The code is in the
 [repository](https://github.com/HongxuanJiang/athenak-transients); these pages mirror its
 documentation.
 
@@ -25,7 +25,10 @@ documentation.
   remapping and frame conversion, sink particles, and the TDE problem generator.
 * **`athenak_rt`: synthetic observables** from AthenaK snapshots (uniform or AMR):
   multifrequency H/He continuum transfer and grey reference modes, for any hydrodynamic
-  snapshot written with the tabulated LTE EOS.  See [athenak_rt](athenak_rt).
+  snapshot written with the tabulated LTE EOS.  It is built on the photospheric method of
+  [Yang et al. (2026, ApJ, 998, 118)](https://ui.adsabs.harvard.edu/abs/2026ApJ...998..118Y);
+  if you use it, please cite Yang et al. (2026) and Jiang et al. (2026).
+  See [athenak_rt](athenak_rt).
 
 For general use of AthenaK, see the
 [official AthenaK documentation](https://ias-astrophysics.github.io/athenak-docs) and the

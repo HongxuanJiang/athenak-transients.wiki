@@ -55,11 +55,11 @@ For general use of AthenaK, see the
 * [TDE Outputs and Analysis](TDE-Outputs-and-Analysis)
 
 **Components**
-* [Tabulated EOS](Tabulated-EOS), [EOS Tables](EOS-Tables), [Chabrier EOS Data](Chabrier-EOS-Data)
-* [Multigrid Self-Gravity](Multigrid-Self-Gravity)
-* [Dual Energy](Dual-Energy)
-* [Local Adaptive Time Stepping](Local-Adaptive-Time-Stepping)
-* [Remapping](Remapping), [Remap Usage](Remap-Usage)
+* [Tabulated EOS](Tabulated-EOS) ([implementation notes](Tabulated-EOS-Implementation-Notes)), [EOS Tables](EOS-Tables), [Chabrier EOS Data](Chabrier-EOS-Data)
+* [Multigrid Self-Gravity](Multigrid-Self-Gravity) ([implementation notes](Multigrid-Self-Gravity-Implementation-Notes))
+* [Dual Energy](Dual-Energy) ([implementation notes](Dual-Energy-Implementation-Notes))
+* [Local Adaptive Time Stepping](Local-Adaptive-Time-Stepping) ([implementation notes](Local-Adaptive-Time-Stepping-Implementation-Notes))
+* [Remapping](Remapping) ([implementation notes](Remapping-Implementation-Notes)), [Remap Usage](Remap-Usage)
 
 ## Contact
 

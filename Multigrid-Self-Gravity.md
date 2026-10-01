@@ -5,8 +5,8 @@
 ## Summary
 
 `<gravity>` turns on a Newtonian self-gravity solver: a cell-centred geometric multigrid
-(FAS, red-black Gauss-Seidel, V-cycles or FMG) for $\nabla^2\phi = 4\pi G\rho$ on the whole
-MeshBlock hierarchy, plus a source-term coupling of $-\rho\nabla\phi$ and the gravitational
+(FAS, red-black Gauss-Seidel, V-cycles or FMG) for $`\nabla^2\phi = 4\pi G\rho`$ on the whole
+MeshBlock hierarchy, plus a source-term coupling of $`-\rho\nabla\phi`$ and the gravitational
 work into the hydro/MHD conserved variables. It is used by TDE and sink-particle problems; it is *not* a GR module and has no relativistic
 version. Cost is dominated by the solve, not the coupling. Under LAT the potential is frozen for a whole window and the
 solve runs at most once per window, at a synchronized state.
@@ -14,17 +14,21 @@ solve runs at most once per window, at a synchronized state.
 ## Physics and algorithm
 
 **Equation and discretisation.** The finest multigrid source is loaded straight from the
-conserved density of whichever fluid is active, scaled by $-4\pi G$
+conserved density of whichever fluid is active, scaled by $`-4\pi G`$
 (`src/gravity/mg_gravity.cpp`; `src/multigrid/multigrid.cpp`). The discrete
 operator is the dx²-scaled 7-point Cartesian Laplacian with per-axis anisotropy weights
 
-$$ L u = \mathrm{diag}\,u_{ijk} - (u_{i\pm1}) - w_y (u_{j\pm1}) - w_z (u_{k\pm1}), \qquad
-w_y = (dx/dy)^2,\; w_z = (dx/dz)^2,\; \mathrm{diag} = 2(1+w_y+w_z), $$
+
+```math
+L u = \mathrm{diag}\,u_{ijk} - (u_{i\pm1}) - w_y (u_{j\pm1}) - w_z (u_{k\pm1}), \qquad
+w_y = (dx/dy)^2,\; w_z = (dx/dz)^2,\; \mathrm{diag} = 2(1+w_y+w_z),
+```
+
 
 built once in the driver constructor from the root-grid spacings
 (`src/gravity/mg_gravity.cpp`) and applied by `ApplyGravityLaplacian`
 (`src/gravity/mg_gravity.hpp`), which keeps a branch for the isotropic
-$w_y=w_z=1$ case. Anisotropic cells are therefore supported; curvilinear and GR metrics
+$`w_y=w_z=1`$ case. Anisotropic cells are therefore supported; curvilinear and GR metrics
 are not.
 
 **Smoother.** Red-black Gauss-Seidel with over-relaxation,
@@ -39,7 +43,7 @@ communication-avoiding Jacobi or two-stage Chebyshev variant that writes through
 
 **Restriction / prolongation.** Restriction is the plain 8-cell average, factor `0.125`
 (`src/multigrid/multigrid.cpp`). Prolongation is either trilinear or a factorised
-27-point tricubic with per-axis weights $(5, 30, -3)/32$ and normalisation $1/32^3$
+27-point tricubic with per-axis weights $`(5, 30, -3)/32`$ and normalisation $`1/32^3`$
 (`src/multigrid/multigrid.cpp`; the same weights appear for octet/boundary use in
 `src/gravity/mg_gravity.cpp`), selected by `gravity/mg_prolongation`.
 
@@ -73,8 +77,8 @@ everything else→`mg_zerograd`. `gravity/mg_bc` then overrides every non-period
 `ix1_bc`…`ox3_bc` override individual faces. The three rules, applied in
 `ApplyPhysicalBoundariesBlocks` (`src/multigrid/multigrid_driver.cpp`):
 * `zerograd` (Neumann): `ghost = interior`.
-* `zerofixed` (Dirichlet $\phi=0$ on the face): `ghost = -interior`.
-* `multipole` (isolated): `ghost = 2\phi_{\rm mp} - interior`, with $\phi_{\rm mp}$ from a
+* `zerofixed` (Dirichlet $`\phi=0`$ on the face): `ghost = -interior`.
+* `multipole` (isolated): `ghost = 2\phi_{\rm mp} - interior`, with $`\phi_{\rm mp}`$ from a
   real-spherical-harmonic expansion of the source to quadrupole (`mporder=2`, 9 coefficients)
   or hexadecapole (`mporder=4`, 25) about the centre of mass
   (`src/multigrid/multigrid_driver.cpp`).
@@ -82,11 +86,15 @@ everything else→`mg_zerograd`. `gravity/mg_bc` then overrides every non-period
 **Coupling into the fluid — source form, not conservative form.**
 `SourceTerms::Gravity` (`src/srcterms/srcterms.cpp`) adds, per direction,
 
-$$ \Delta(\rho v_x) = \tfrac12\,\frac{\Delta t}{dx}\,\rho\,(\delta\phi_L + \delta\phi_R),
-\qquad
-\Delta E = \tfrac12\,\frac{\Delta t}{dx}\,(F^{\rho}_{i}\,\delta\phi_L + F^{\rho}_{i+1}\,\delta\phi_R), $$
 
-with $\delta\phi$ the centred differences of `pgrav->phi` and $F^\rho$ the Godunov mass
+```math
+\Delta(\rho v_x) = \tfrac12\,\frac{\Delta t}{dx}\,\rho\,(\delta\phi_L + \delta\phi_R),
+\qquad
+\Delta E = \tfrac12\,\frac{\Delta t}{dx}\,(F^{\rho}_{i}\,\delta\phi_L + F^{\rho}_{i+1}\,\delta\phi_R),
+```
+
+
+with $`\delta\phi`$ the centred differences of `pgrav->phi` and $`F^\rho`$ the Godunov mass
 fluxes, i.e. the source-term form of Mullen, Hanawa & Gammie (2020)
 (`src/srcterms/srcterms.cpp`, whose doc comment
 states plainly that exact conservation is limited by the multigrid residual and by any
@@ -129,7 +137,7 @@ grep -rn '"gravity"' src/ --include=*.cpp --include=*.hpp
 | Key | Type | Default | Meaning | Read at |
 | --- | --- | --- | --- | --- |
 | `self_gravity` | bool | `true` when `<gravity>` exists | Master switch: builds `Gravity` and the hydro/MHD source term | `src/mesh/meshblock_pack.cpp`, `src/hydro/hydro.cpp`, `src/mhd/mhd.cpp`, `src/srcterms/srcterms.cpp`, `src/main.cpp` |
-| `four_pi_G` | Real | `-1.0` | $4\pi G$ in code units. `0.0` is fatal; `< 0` at driver construction is fatal unless a pgen calls `SetFourPiG` | `src/gravity/gravity.cpp`, `src/gravity/mg_gravity.cpp` |
+| `four_pi_G` | Real | `-1.0` | $`4\pi G`$ in code units. `0.0` is fatal; `< 0` at driver construction is fatal unless a pgen calls `SetFourPiG` | `src/gravity/gravity.cpp`, `src/gravity/mg_gravity.cpp` |
 | `reuse_phi_after_amr` | bool | `false` | Keep the AMR-transferred potential as the next initial guess instead of forcing a cold FMG restart | `src/gravity/gravity.cpp` |
 | `omega` | Real | `1.15` | SOR relaxation weight (used as `omega/diag`) | `src/gravity/mg_gravity.cpp` |
 | `rho_grav_min` | Real | `0.0` (clamped `>= 0`) | Density below which a cell contributes no Poisson source and receives no gravity source term | `src/gravity/mg_gravity.cpp`, `src/srcterms/srcterms.cpp` |
@@ -165,7 +173,7 @@ grep -rn '"gravity"' src/ --include=*.cpp --include=*.hpp
 | `ox3_bc` | string | (mesh-derived) | Per-face override | `src/gravity/mg_gravity.cpp` |
 | `mporder` | int | `4` | Multipole order, must be `2` or `4`. **Read only when some face is `multipole`** (`mporder_` starts at `-1`, `multigrid.hpp`) | `src/gravity/mg_gravity.cpp` |
 | `auto_mporigin` | bool | `true` | Recompute the expansion origin as the source centre of mass each solve | `src/gravity/mg_gravity.cpp` |
-| `nodipole` | bool | `false` | Skip the $\ell=1$ terms. Fatal together with `auto_mporigin` | `src/gravity/mg_gravity.cpp` |
+| `nodipole` | bool | `false` | Skip the $`\ell=1`$ terms. Fatal together with `auto_mporigin` | `src/gravity/mg_gravity.cpp` |
 | `mporigin_x1` | Real | required if `auto_mporigin=false` | Fixed expansion origin, x | `src/gravity/mg_gravity.cpp` |
 | `mporigin_x2` | Real | required if `auto_mporigin=false` | Fixed expansion origin, y | `src/gravity/mg_gravity.cpp` |
 | `mporigin_x3` | Real | required if `auto_mporigin=false` | Fixed expansion origin, z | `src/gravity/mg_gravity.cpp` |
@@ -292,7 +300,7 @@ source term still runs per stage per bin, with the *per-block* timestep:
 term, being tied to the Godunov mass flux, needs a matching delayed correction when a
 coarse/fine flux mismatch is refluxed at the window end: that is
 `lat_apply_selfgrav_reflux_x{1,2,3}`, which re-applies
-$-\tfrac12 F^{\rho}_{\rm acc}\,\delta\phi/dx$ with the *current* (frozen) potential
+$`-\tfrac12 F^{\rho}_{\rm acc}\,\delta\phi/dx`$ with the *current* (frozen) potential
 (`src/hydro/hydro_update.cpp` and
 `docs/lat_implementation_note.tex`). It is gated on `phi_valid &&
 self_phi_time_valid`. The setter is the argument-less `Gravity::MarkSelfPhiValid()`
@@ -350,7 +358,7 @@ gating, and G defaults to `four_pi_G/(4π)` when `<units>` is absent.
   (only `sink_particles` consults `punit->grav_constant()`).
 * **Outputs**: `grav_phi` output variables read `pgrav->phi` and add the analytic external-BH
   potential, guarded on `phi_valid` (`src/outputs/basetype_output.cpp`).
-* **Problem generators** may move the BH by sampling $-\nabla\phi$ from the self-gravity field
+* **Problem generators** may move the BH by sampling $`-\nabla\phi`$ from the self-gravity field
   only.
 
 ## Limitations and known issues
@@ -395,7 +403,7 @@ parsing, convergence and consistency assertions — are in `mg_utils.py`.
 | `test_mg_binary_gravity_cpu.py` | `tst/inputs/binary_gravity.athinput` | Two compact spheres, uniform (`res` 32/64 × `rg` 4/8) and SMR: defect reaches 1e-9 within 10 V-cycles with average reduction ratio <= 0.0625; final defect consistent between uniform and SMR |
 | `test_mg_binary_gravity_gpu.py` | same | GPU counterpart |
 | `test_mg_binary_gravity_mpicpu.py` | same | Adds `test_binary_gravity_rank_consistency_mpicpu`: final defect must match across rank counts |
-| `test_mg_jeans3d_cpu.py` | `tst/inputs/jeans_wave.athinput` | Stable ($n_J=0.5$) and unstable ($n_J=2$) Jeans waves for both `fmg` and `mgi`: measured $\omega$ within 1 % / 3 % of $\omega^2=k^2c_s^2(1-n_J^2)$ and convergent with resolution; `test_jeans_solve_iterative_cpu` checks `SolveIterative` reaches 1e-8 in <= 4 checks |
+| `test_mg_jeans3d_cpu.py` | `tst/inputs/jeans_wave.athinput` | Stable ($`n_J=0.5`$) and unstable ($`n_J=2`$) Jeans waves for both `fmg` and `mgi`: measured $`\omega`$ within 1 % / 3 % of $`\omega^2=k^2c_s^2(1-n_J^2)`$ and convergent with resolution; `test_jeans_solve_iterative_cpu` checks `SolveIterative` reaches 1e-8 in <= 4 checks |
 | `test_mg_jeans3d_gpu.py` | same | GPU counterpart |
 | `test_mg_jeans3d_mpicpu.py` | same | Adds `test_jeans_amr_mpicpu`: 4 ranks, adaptive 2-level, asserts blocks are both created and destroyed and the growth rate still converges |
 | `test_mg_poisson3d_cpu.py` | `tst/inputs/selfgravity.athinput`, `tst/inputs/selfgravity_mhd.athinput` | 64³ hydro and MHD self-gravity: defect to 1e-8 in <= 10 cycles, ratio <= 0.07; `test_selfgravity_decomposition_consistency_cpu` requires the final defect to be independent of MeshBlock size (spread < 1e-4) |
@@ -409,7 +417,7 @@ The decks live at `tst/inputs/{selfgravity,selfgravity_mhd}.athinput`. Decks tha
 
 * **`src/pgen/tde_external.cpp`** — tidal disruption by an external BH: self-gravity holds the
   star together while the BH acts through a user source term, with
-  $G = 4\pi G/(4\pi)$ derived from the same key; its user source terms are
+  $`G = 4\pi G/(4\pi)`$ derived from the same key; its user source terms are
   explicitly *not* LAT-safe when the translating frame is on.
 
 ## References

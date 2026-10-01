@@ -87,11 +87,11 @@ and falls back to interpolating as stored, with a rank-0 warning.
 covering grid at the source **root** level (area-weighted mean of the 2^dl×2^dl fine
 faces; block-boundary faces get 0.5× weight per side so mixed interior/interface coverage
 still area-averages correctly). The discrete curl is then inverted exactly
-in the gauge $A_1 \equiv 0$ by prefix sums:
-$A_3(k,j{+}1,0) = A_3(k,j,0) + dy\,B_1(k,j,0)$ (seeds the redundant component along the
-$i=0$ plane), then sweeping $i$: $A_2(\cdot,i{+}1) = A_2(\cdot,i) + dx\,B_3(\cdot,i)$,
-$A_3(\cdot,i{+}1) = A_3(\cdot,i) - dx\,B_2(\cdot,i)$. By
-construction $\mathrm{curl}(A)$ reproduces $B_2$, $B_3$ exactly, and $B_1$ exactly *iff*
+in the gauge $`A_1 \equiv 0`$ by prefix sums:
+$`A_3(k,j{+}1,0) = A_3(k,j,0) + dy\,B_1(k,j,0)`$ (seeds the redundant component along the
+$`i=0`$ plane), then sweeping $`i`$: $`A_2(\cdot,i{+}1) = A_2(\cdot,i) + dx\,B_3(\cdot,i)`$,
+$`A_3(\cdot,i{+}1) = A_3(\cdot,i) - dx\,B_2(\cdot,i)`$. By
+construction $`\mathrm{curl}(A)`$ reproduces $`B_2`$, $`B_3`$ exactly, and $`B_1`$ exactly *iff*
 the source was discretely divergence-free — the residual is measured and gated
 (`remap_fc.cpp`: warning above `1e-8`, **fatal above `1e-2`** relative to
 `max|B|`). Each component is then interpolated off its own edge lattice by a separable
@@ -261,8 +261,8 @@ report; rank-0 `std::cout` throughout).
 - **Not conservative** (`remap_cc.cpp`, `docs/remap_usage.md` "Accuracy and
   conservation"). The CC accumulator is a plain mean of point samples of a trilinear
   interpolant — no cell-volume weighting, no donor/acceptor intersection volumes ("no
-  supermesh"). Total mass, momentum and energy drift by $O(h^2)$ of whatever the source
-  profile resolves, and by $O(1)$ wherever the source structure is unresolved on the
+  supermesh"). Total mass, momentum and energy drift by $`O(h^2)`$ of whatever the source
+  profile resolves, and by $`O(1)`$ wherever the source structure is unresolved on the
   target grid (any coarsening remap loses what it cannot represent). Exact only where a
   target cell coincides with a source cell (copy) and for `div(B)` (nodal-exact FC
   construction). Making it conservative would need an exact-intersection supermesh
@@ -284,7 +284,7 @@ report; rank-0 `std::cout` throughout).
 - **R-4**: FC data is read for all blocks on every rank (global covering grid) — one-shot,
   page-cached I/O; a documented cost, not yet revisited.
 - **R-5 (GR)**: gas is remapped verbatim while B is rebuilt from the interpolated
-  potential, so remapped E and B are $O(h^2)$-inconsistent; a strongly magnetized, poorly
+  potential, so remapped E and B are $`O(h^2)`$-inconsistent; a strongly magnetized, poorly
   resolved region pays for it as a one-time floor/FOFC transient in the first cycles.
 - **R-6 (keep mode)**: the FC pass respects the same region the CC pass does, so the cost is
   the divergence mismatch at the taper edge, which is measured and reported (see Physics

@@ -51,6 +51,7 @@ For general use of AthenaK, see the
 * [TDE User Guide](TDE-User-Guide)
 * [TDE Example Inputs](TDE-Example-Inputs)
 * [TDE Parameters](TDE-Parameters)
+* [TDE AMR Guide](TDE-AMR)
 * [TDE Outputs and Analysis](TDE-Outputs-and-Analysis)
 
 **Components**

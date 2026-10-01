@@ -376,7 +376,7 @@ build; `src/athena.hpp`).
   `lte_table_scvh_t13_cp_union*`, and `lte_table_hybrid_hhe_t13*` as unmaintained/dead
   paths unless a table for them turns up from elsewhere.
 * **Temperature-unit split.** See Physics and algorithm — new code that needs a
-  temperature scale must call `MeshBlockPack::TemperatureUnitCGS()`; a direct read of `punit->temperature_cgs()` is wrong by $\mu m_u/m_H$
+  temperature scale must call `MeshBlockPack::TemperatureUnitCGS()`; a direct read of `punit->temperature_cgs()` is wrong by $`\mu m_u/m_H`$
   under a tabulated EOS. The `dyn_grmhd`/PrimitiveSolver (CompOSE) tables carry their own
   MeV-based convention outside `EOS_Data` and are not covered by the accessor.
 * **No entropy floor.** `sfloor` is refused (above); nothing substitutes for it.

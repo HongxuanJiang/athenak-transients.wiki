@@ -8,6 +8,7 @@
 * [User Guide](TDE-User-Guide)
 * [Example Inputs](TDE-Example-Inputs)
 * [Parameters](TDE-Parameters)
+* [AMR Guide](TDE-AMR)
 * [Outputs and Analysis](TDE-Outputs-and-Analysis)
 
 **Components**

@@ -7,11 +7,11 @@
 ## Summary
 
 LAT lets each MeshBlock advance on its own time step instead of the global minimum. Blocks
-are binned by their own CFL step into powers-of-two multiples $f \in \{1,2,4,\dots\}$ of the
-finest step; a **window** is $F_{\rm sync}=\max_m f_m$ fine steps long, and inside it the
-driver runs $F_{\rm sync}$ **ticks**, on tick $k$ updating exactly the blocks with
-$k \bmod f_m = 0$. Ghost zones of a not-due neighbour are supplied by time interpolation
-from that block's own $[u^1@t_0,\,u^0@t_1]$ bracket, and the coarse/fine (and slow/fast)
+are binned by their own CFL step into powers-of-two multiples $`f \in \{1,2,4,\dots\}`$ of the
+finest step; a **window** is $`F_{\rm sync}=\max_m f_m`$ fine steps long, and inside it the
+driver runs $`F_{\rm sync}`$ **ticks**, on tick $`k`$ updating exactly the blocks with
+$`k \bmod f_m = 0`$. Ghost zones of a not-due neighbour are supplied by time interpolation
+from that block's own $`[u^1@t_0,\,u^0@t_1]`$ bracket, and the coarse/fine (and slow/fast)
 flux mismatch is refluxed at each bin's endpoint, so the scheme stays conservative. It is
 switched on with `<time>/lat = true`. The win is proportional to how few blocks sit in the finest bin; the cost is a
 per-tick boundary refresh, a rank partition that must keep every bin busy on every tick,
@@ -24,8 +24,8 @@ window boundaries.
 
 **Binning.** `Mesh::UpdateHydroLATMetadata` (`src/mesh/mesh.cpp`) gathers every block's
 own admissible step
-$\Delta t_m = \mathrm{cfl}\cdot\min(\Delta t^{\rm fluid}_m,\Delta t^{\rm src}_m)$ (`MPI_Allgatherv`). The factor is the largest power of two with
-$2f \le \Delta t_m/\Delta t_{\rm global} + \varepsilon$, $\varepsilon = 64\,\epsilon_{\rm mach}$, capped at $2^{\texttt{lat\_levels}}$.
+$`\Delta t_m = \mathrm{cfl}\cdot\min(\Delta t^{\rm fluid}_m,\Delta t^{\rm src}_m)`$ (`MPI_Allgatherv`). The factor is the largest power of two with
+$`2f \le \Delta t_m/\Delta t_{\rm global} + \varepsilon`$, $`\varepsilon = 64\,\epsilon_{\rm mach}`$, capped at $`2^{\texttt{lat\_levels}}`$.
 
 The raw ladder is then narrowed, in this order:
 
@@ -54,7 +54,7 @@ populations are cached in `hydro_lat_bin_count`.
 
 **The tick loop.** `Driver::Execute` recomputes the window length each cycle
 (`src/driver/driver.cpp`): `lat_sync_factor` starts at
-$2^{\texttt{lat\_levels}}$, is clamped by `hydro_lat_sync_factor_current` and by
+$`2^{\texttt{lat\_levels}}`$, is clamped by `hydro_lat_sync_factor_current` and by
 `outer_substeps`, and is then halved until the whole window fits below `tlim` under two
 separate tests (window length, and "only the last tick may be clamped"). Self-gravity halves
 it further so a window never exceeds `gravity/solve_dt`, and a sink
@@ -70,15 +70,15 @@ Each tick:
   neighbour, prolongation only into due blocks with a coarser neighbour, and a ghost-band-only
   C2P;
 - then the due bins are integrated. With `lat_union_stage1` the RK2 **predictors of all due
-  bins run as one union kernel** with per-block $dt$ (`lat_step_dt`), followed by the
+  bins run as one union kernel** with per-block $`dt`$ (`lat_step_dt`), followed by the
   correctors slowest-to-fastest so a faster bin sees a completed slower dense history; otherwise each due factor runs its own full RK2 in the same
   slow-to-fast order.
 
 **Ghosts across a bin boundary.** An inactive sender does not hand over its raw array but a
 value interpolated to the receiver's `target_time`, using the block's own bracket
-$[u^1@t_0, u^0@t_1]$: linear, or the SSPRK2 dense-output polynomial when a validated stage-1
+$`[u^1@t_0, u^0@t_1]`$: linear, or the SSPRK2 dense-output polynomial when a validated stage-1
 state exists (`src/bvals/bvals_cc.cpp`). The chord fallback is decided once per cell over all
-components. `lat_theta` is clamped to $[0,1]$; $\theta>1$ is reachable
+components. `lat_theta` is clamped to $`[0,1]`$; $`\theta>1`$ is reachable
 on the factor-by-factor path and the clamp publishes the sender's end-of-span state.
 
 *Where the stage-1 snapshot comes from.* On the union-predictor path the driver captures it
@@ -134,7 +134,7 @@ grep -rn -E 'GetOrAddReal|GetOrAddInteger|GetOrAddBoolean|GetOrAddString|GetReal
 | block/key | type | default | meaning | read at |
 | --- | --- | --- | --- | --- |
 | `time/lat` | bool | absent = off | master switch. `ParameterInput::IsLATEnabled()` returns `time/lat` if present, else `time/hydro_lat` | `src/parameter_input.cpp` |
-| `time/lat_levels` | int | 1, clamped to [1,20] | number of factor doublings; the configured maximum factor is $2^{\texttt{lat\_levels}}$ (`hydro_subcycle_factor = 1 << hydro_lat_levels`) | `src/driver/driver.cpp`; also `src/mesh/load_balance.cpp` |
+| `time/lat_levels` | int | 1, clamped to [1,20] | number of factor doublings; the configured maximum factor is $`2^{\texttt{lat\_levels}}`$ (`hydro_subcycle_factor = 1 << hydro_lat_levels`) | `src/driver/driver.cpp`; also `src/mesh/load_balance.cpp` |
 | `time/lat_same_level` | bool | `false` | allow different factors on blocks of the same AMR level; when false each level collapses to one bin | `src/mesh/mesh.cpp`, `src/main.cpp` |
 | `time/lat_pin_density_contrast` | Real | `0` (disabled) | pin blocks with active-cell conserved-density contrast at least this value, and all their neighbours; enabled only above 1 | `Mesh::ApplyHydroLATDensityPin` |
 | `time/lat_pin_density` | Real | `0` (disabled) | pin blocks with maximum active-cell conserved density at least this value in code units, and all their neighbours; enabled only above 0 | `Mesh::ApplyHydroLATDensityPin` |
@@ -218,15 +218,15 @@ test of its own (`src/hydro/hydro_update.cpp`).
 global `dt` from the per-block `dtnew_eachmb` arrays; the *factors* are computed immediately
 afterwards by `Driver::RebuildHydroLATMetadata` → `Mesh::UpdateHydroLATMetadata(hydro_subcycle_factor)`
 (`driver.cpp` after `pmesh->NewTimeStep(tlim)`), on the ratio
-$\Delta t_m/\Delta t$. Under LAT the driver additionally calls each module's own
+$`\Delta t_m/\Delta t`$. Under LAT the driver additionally calls each module's own
 `NewTimeStep` explicitly before that, because the task-list versions
 short-circuit under an active mask and would otherwise freeze the per-block slots.
 
 **Rank distribution.** LAT changes the load-balance objective from "equal cost per rank" to
 "every rank busy on every tick". `ApplyHydroLATLoadBalanceCosts` gives each block a *window*
-cost $= (F_{\rm sync}/f_m)\times w_m$, where $w_m$ is the measured per-step work
-(`hydro_lat_work_eachmb`, a stiff-cell census; 1 where nothing was measured). `BuildHydroLATGIDMap` then interleaves: the $s$-th rank-sized
-chunk of the final GID order receives the $s$-th slice of *every* bin, and inside a bin the
+cost $`= (F_{\rm sync}/f_m)\times w_m`$, where $`w_m`$ is the measured per-step work
+(`hydro_lat_work_eachmb`, a stiff-cell census; 1 where nothing was measured). `BuildHydroLATGIDMap` then interleaves: the $`s`$-th rank-sized
+chunk of the final GID order receives the $`s`$-th slice of *every* bin, and inside a bin the
 heavy blocks are dealt heaviest-first onto the least-loaded slice (LPT on the work excess)
 with the plain blocks filling the rest in Z-order. The comment
 there records why: **on a static mesh the rank cuts are pinned to equal block counts** —
@@ -314,7 +314,7 @@ the latched clear is waiting on.
   update is the one it was tested on; the window-end reflux books the flux it used. Where
   the two tests agree nothing changes. A cold shear wave on three SMR levels
   (`tst/inputs/hydro_lat_fofc_edges.athinput`) holds the mass drift in the slowest bin's
-  first window to $10^{-16}$.
+  first window to $`10^{-16}`$.
 - **Self-gravity.** Frozen potential inside a window; `gravity/solve_dt > 0` is mandatory; the
   window is shortened to at most `solve_dt`, and the solve is pulled *forward* rather than the
   window truncated, which avoids a pathological 128/16/4/1/1-tick descent.
@@ -364,11 +364,11 @@ the latched clear is waiting on.
   window-length test has a second condition that rejects a window whose *first* tick already
   lands on `tlim`.
 - **No endpoint snap.** `pmesh->time` at a window end is `sync_factor` successive additions of
-  `lat_fine_dt`, while a factor-$F$ block's `lat_time_end` is a partial sum plus
-  $F\cdot\Delta t_{\rm fine}$; the two disagree by $O(\texttt{sync}\cdot\epsilon\cdot|t|)$
-  ($\sim 2\times10^{-7}$ of one fine tick). Endpoint *selection* is
+  `lat_fine_dt`, while a factor-$`F`$ block's `lat_time_end` is a partial sum plus
+  $`F\cdot\Delta t_{\rm fine}`$; the two disagree by $`O(\texttt{sync}\cdot\epsilon\cdot|t|)`$
+  ($`\sim 2\times10^{-7}`$ of one fine tick). Endpoint *selection* is
   integer, so a reflux endpoint can never be mis-selected. Revisit only if
-  $\Delta t_{\rm fine}/|t| < 10^{-9}$.
+  $`\Delta t_{\rm fine}/|t| < 10^{-9}`$.
 - **`lat_theta > 1` is reachable** on the factor-by-factor path; the clamp is load-bearing, not
   diagnostic.
 - **Same-level mixed bins are a physics-validation risk at large ratios** — the interpolation

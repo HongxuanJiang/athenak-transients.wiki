@@ -32,7 +32,7 @@ python3 scripts/generate_saha_table.py                       # eos_tables/saha_h
 
 Needs Python 3 with numpy and scipy. An unknown job name prints the list. Output goes to
 `eos_tables/` unless `--output-dir` is given. A 640 × 640 job takes about a minute on one
-core. The jobs, all 640 × 640 in $(\ln\rho, \ln T)$:
+core. The jobs, all 640 × 640 in $`(\ln\rho, \ln T)`$:
 
 | job | X | Y |
 |---|---|---|

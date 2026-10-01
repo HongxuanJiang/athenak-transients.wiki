@@ -56,95 +56,103 @@ established (see **Limitations**).
 
 **What is carried.** In GR the auxiliary is the adiabat
 
-$$\kappa \equiv p/\rho^{\Gamma},$$
 
-with $D\kappa$ as the conserved variable. For smooth adiabatic flow $\kappa$ is constant
+```math
+\kappa \equiv p/\rho^{\Gamma},
+```
+
+
+with $`D\kappa`$ as the conserved variable. For smooth adiabatic flow $`\kappa`$ is constant
 along a streamline, so it obeys an exact conservation law,
 
-$$\partial_\mu\!\left(\sqrt{-g}\,\rho\,\kappa\,u^\mu\right) = 0,$$
+
+```math
+\partial_\mu\!\left(\sqrt{-g}\,\rho\,\kappa\,u^\mu\right) = 0,
+```
+
 
 and needs **no source term at all**. Being a per-unit-mass quantity densitized exactly like
-$D$, it is advected by the ordinary passive-scalar flux: `SetScalarFluxesAt` skips the
+$`D`$, it is advected by the ordinary passive-scalar flux: `SetScalarFluxesAt` skips the
 auxiliary column only when `dual_pdv` is true, so on the GR path the scalar loop covers it
 (`src/mhd/mhd_fluxes_impl.hpp`). The same is true of the first-order fallback:
 `mhd_fofc.cpp`'s scalar loop runs to `nvars` and its `dual_enabled` guard is
 `dual_energy_pdv`, so the adiabat picks up a first-order upwind scalar flux there
 (`src/mhd/mhd_fofc.cpp`). The non-relativistic `eint_aux` form was **not**
-ported: its $\mathrm{d}e/\mathrm{d}t = -p\,\nabla\!\cdot\!v$ update is non-conservative in
-GR and would need $\sqrt{-g}$ and $\nabla_\mu u^\mu$, discarding exactly the exactness the
+ported: its $`\mathrm{d}e/\mathrm{d}t = -p\,\nabla\!\cdot\!v`$ update is non-conservative in
+GR and would need $`\sqrt{-g}`$ and $`\nabla_\mu u^\mu`$, discarding exactly the exactness the
 adiabat gives for free.
 
 **Why it is needed, and what it fixes.** Both GR inversions are Kastaun et al. (2021)
-schemes with a single unknown $\mu = 1/(hW)$. They recover the gas energy as
+schemes with a single unknown $`\mu = 1/(hW)`$. They recover the gas energy as
 `eoverD = qbar - mu*rbarsq + 1` (`src/eos/primitive-solver/primitive_solver.hpp`) or
 `eps = w*(qbar - mu*rbar) + z2/(w+1)` (`Equation44`, `src/eos/ideal_c2p_mhd.hpp`). `qbar`
-carries $-b^2/2$, so in a magnetically dominated cell the gas energy is what survives a
-cancellation between two terms of order $b^2/D$, and its relative error grows like
-$\varepsilon_{\rm mach}\,(b^2/u)$. Crucially **the temperature and the Lorentz factor come
+carries $`-b^2/2`$, so in a magnetically dominated cell the gas energy is what survives a
+cancellation between two terms of order $`b^2/D`$, and its relative error grows like
+$`\varepsilon_{\rm mach}\,(b^2/u)`$. Crucially **the temperature and the Lorentz factor come
 out of the same root**, so a cell whose pressure collapses onto `tfloor` also returns a
-displaced $W$ — the floor deletes the enthalpy that was carrying part of the conserved
-momentum $r = hWv$, and the velocity has to make up the difference. That is the
+displaced $`W`$ — the floor deletes the enthalpy that was carrying part of the conserved
+momentum $`r = hWv`$, and the velocity has to make up the difference. That is the
 isolated-bright-cell pattern seen in jet Lorentz-factor maps.
 
 **The auxiliary channel.** `Equation44Adiabat` / `SingleC2P_IdealSRMHD_Adiabat`
 (fixed metric, `src/eos/ideal_c2p_mhd.hpp`) and `AdiabatRootFunctor` /
 `ConToPrim(..., kappa)` (dynamical, `src/eos/primitive-solver/primitive_solver.hpp`)
 are the same root find with the one line that computes the specific energy replaced by
-$\varepsilon = \kappa\rho^{\Gamma-1}/(\Gamma-1)$ — a power, not a difference. They are
+$`\varepsilon = \kappa\rho^{\Gamma-1}/(\Gamma-1)`$ — a power, not a difference. They are
 separate functions rather than a runtime branch because these kernels are instruction
 bound. `q` never enters that branch, which is the same statement as: **the energy equation
 is ignored for the pressure in those cells**. It is ignored, not overwritten: the cell keeps
 its conserved energy, the fluxes are built from the auxiliary primitives, the conserved
 energy goes on integrating conservatively, and the next inversion finds it wanting again and
 takes the adiabat again. This is the non-relativistic flavour's rule (`ideal_hyd.cpp`
-regenerates $U$ only after a floor or ceiling) and Enzo's. The auxiliary is also the
+regenerates $`U`$ only after a floor or ceiling) and Enzo's. The auxiliary is also the
 backstop for a solve that fails outright: it is tried before any failure floor, and a cell
 it recovers is not a failed cell (no failure floor, no FOFC flag, no event count).
 
 Because the channel fires exactly where the energy channel reads cold, a one-sided injection
-of $u_{\rm aux} - u_{\rm cons}$ into the total energy at each such inversion would heat the gas,
+of $`u_{\rm aux} - u_{\rm cons}`$ into the total energy at each such inversion would heat the gas,
 so total-energy conservation is checked directly. The closed-box check is the unit-level
-record: on the MUB1 tube made periodic (400 cells, $\Gamma = 2$, $t = 0.4$, no floors active)
-the total energy is conserved to $1.5\times10^{-14}$ with the channel off, at
-$\eta_1 = 10^{-4}$ and $10^{-2}$, and with the channel forced into every cell
-($\eta_1 = 10^{30}$, $1.6\times10^{-14}$).
+record: on the MUB1 tube made periodic (400 cells, $`\Gamma = 2`$, $`t = 0.4`$, no floors active)
+the total energy is conserved to $`1.5\times10^{-14}`$ with the channel off, at
+$`\eta_1 = 10^{-4}`$ and $`10^{-2}`$, and with the channel forced into every cell
+($`\eta_1 = 10^{30}`$, $`1.6\times10^{-14}`$).
 
 **The adiabat is bounded above by the cell's own energy budget.** Nothing in the transport
-bounds $\kappa$ from above, and a cell whose density reaches its floor turns
-$\kappa = (D\kappa)/D$ into a finite numerator over a floor. The bound is physical rather
+bounds $`\kappa`$ from above, and a cell whose density reaches its floor turns
+$`\kappa = (D\kappa)/D`$ into a finite numerator over a floor. The bound is physical rather
 than numerical — an adiabat implying more internal energy than the cell owns is not a fluid
-state — so the specific energy is capped at $q = \tau/D$ inside both root functions
+state — so the specific energy is capped at $`q = \tau/D`$ inside both root functions
 (`epsmax`, `src/eos/ideal_c2p_mhd.hpp`), which is what bounds the pressure the gas
 sees, and the transported column is capped at the same budget once per stage in the eta2
-pass (`SynchronizeDualEnergyFieldFromAdiabat`, using the $\tau/D$ and density the last
+pass (`SynchronizeDualEnergyFieldFromAdiabat`, using the $`\tau/D`$ and density the last
 inversion published — one stage old, which a bound can afford). The cap sits in the
 resync pass rather than in the inversions' publication step because that kernel is memory
 bound and already writes both columns of every owned cell, so the power it costs is free
-there and would not be in the instruction-bound inversion. $\tau/D$ is a ratio of two conserved
+there and would not be in the instruction-bound inversion. $`\tau/D`$ is a ratio of two conserved
 variables carrying the same densitization, so no metric enters it.
 
 **How much it actually buys, measured.** A standalone host experiment on exact conserved
-states over $b^2/u \in [10^2, 10^{18}]$, twenty points per decade, with every floor
+states over $`b^2/u \in [10^2, 10^{18}]`$, twenty points per decade, with every floor
 verified inactive:
 
-- the energy channel's relative error in $p$ is $\approx \varepsilon_{\rm mach}\,(b^2/u)$
+- the energy channel's relative error in $`p`$ is $`\approx \varepsilon_{\rm mach}\,(b^2/u)`$
   and is independent of temperature. It declares an outright C2P failure from
-  $b^2/u \approx 7\times10^{9}$, and past $\sim\!10^{16}$ it returns silent garbage with no
+  $`b^2/u \approx 7\times10^{9}`$, and past $`\sim\!10^{16}`$ it returns silent garbage with no
   flag raised — the regime `eta1` exists to catch.
-- the auxiliary channel is **not** independent of $b^2/u$. Its error is set by the
+- the auxiliary channel is **not** independent of $`b^2/u`$. Its error is set by the
   *momentum* cancellation rather than the energy one and scales as
-  $\varepsilon_{\rm mach}\,b^2/(\rho h) = \varepsilon_{\rm mach}\,\sigma/h$: the fluid part
-  of $S_i$ is a fraction $\rho h/b^2$ of the total, so rounding $S_i$ to double already
-  costs that much. Heating the gas 100× at fixed $b^2/u$ moves the auxiliary error 100×
+  $`\varepsilon_{\rm mach}\,b^2/(\rho h) = \varepsilon_{\rm mach}\,\sigma/h`$: the fluid part
+  of $`S_i`$ is a fraction $`\rho h/b^2`$ of the total, so rounding $`S_i`$ to double already
+  costs that much. Heating the gas 100× at fixed $`b^2/u`$ moves the auxiliary error 100×
   and leaves the energy error unchanged, which is the discriminating test.
-- the practical advantage is therefore $\approx h/\varepsilon$: measured 750–1100× at
-  $T = 10^{-2}$ and $\approx 21\times$ at $T = 1$. The auxiliary channel also **never
+- the practical advantage is therefore $`\approx h/\varepsilon`$: measured 750–1100× at
+  $`T = 10^{-2}`$ and $`\approx 21\times`$ at $`T = 1`$. The auxiliary channel also **never
   failed** (0 failures in ~700 solves, 7–9 iterations, against 12–25 and repeated failures
   for the energy channel).
 
 The consequence for a magnetized funnel: the auxiliary channel removes the *energy*
 cancellation, and what then limits the answer is the magnetization itself. Dual energy is
-not a cure for high $\sigma$; it moves the wall from $b^2/u$ to $\sigma$, where the
+not a cure for high $`\sigma`$; it moves the wall from $`b^2/u`$ to $`\sigma`$, where the
 remedies are mass loading (`sigma_ceiling`, `bsq_over_u_ceiling`).
 
 **eta1 in GR.** The test is `u_int > eta1 * tau`, with `tau` the conserved energy without
@@ -171,17 +179,17 @@ preferred in GR than the Newtonian default. Three properties are deliberate:
   reason as the previous point.
 
 **eta2 in GR.** Written per unit **rest mass**, which is what makes it free of
-$\sqrt{\det g}$: $q = \tau/D$ is a ratio of two conserved variables carrying the same
-densitization and $\varepsilon = u/\rho$ a ratio of two primitives. Resync where
-$\varepsilon > \eta_2 \max_{27}(q)$ (`SynchronizeDualEnergyFieldFromAdiabat`). In the
-non-relativistic limit $q \to (KE + e_{\rm int} + e_{\rm mag})/\rho$ and the test reduces to
+$`\sqrt{\det g}`$: $`q = \tau/D`$ is a ratio of two conserved variables carrying the same
+densitization and $`\varepsilon = u/\rho`$ a ratio of two primitives. Resync where
+$`\varepsilon > \eta_2 \max_{27}(q)`$ (`SynchronizeDualEnergyFieldFromAdiabat`). In the
+non-relativistic limit $`q \to (KE + e_{\rm int} + e_{\rm mag})/\rho`$ and the test reduces to
 the Newtonian one exactly. The resync is what keeps shock heating: entropy is not conserved
 across a shock and only the energy channel knows by how much, so an auxiliary that is never
 reset silently loses it.
 
 **`tau/D` is published by the inversions, because neither pass can form it.** The eta2 pass
 lives in `mhd_dual_energy.cpp`, which has no metric, and the conserved array does not hold
-$\tau$ on either backend: the fixed-metric GRMHD path evolves $T^t{}_t + D$ in the `IEN`
+$`\tau`$ on either backend: the fixed-metric GRMHD path evolves $`T^t{}_t + D`$ in the `IEN`
 slot, which is **negative for ordinary states**. Reading the stencil back from `u0(IEN)`
 would leave `qmax` at exactly zero, so the gate would degenerate to `eps > eta2*1e-18` — true in every
 cell with a positive pressure — and the advected adiabat would be thrown away and recomputed
@@ -193,12 +201,12 @@ conserved state in hand — `src/eos/ideal_grmhd.cpp` and
 published (the `qmax` stencil in `SynchronizeDualEnergyFieldFromAdiabat`).
 
 **Seeding.** The GR auxiliary is seeded from the primitives *after* the first inversion
-(`src/driver/driver.cpp`), not with the non-relativistic one before it: $\kappa$ is a function of $p$ and $\rho$, and on a
+(`src/driver/driver.cpp`), not with the non-relativistic one before it: $`\kappa`$ is a function of $`p`$ and $`\rho`$, and on a
 restart the primitives do not exist until the inversion has run.
 `InitializeDualEnergyFieldFromTotal` returns immediately on the GR path
 (its `dual_energy_pdv` early return), and its caller must therefore **not** clear
-`dual_energy_needs_init`: otherwise $\kappa$ would stay at its zero initialization, hand
-$p = 0$ to every cell the eta1 test routed to the auxiliary, and collapse the domain onto
+`dual_energy_needs_init`: otherwise $`\kappa`$ would stay at its zero initialization, hand
+$`p = 0`$ to every cell the eta1 test routed to the auxiliary, and collapse the domain onto
 the density floor within tens of cycles. The seed covers the **ghost range**, not the active
 zone (the ghost-inclusive loop bounds of `InitializeDualEnergyFieldFromAdiabat`): it runs
 after the last conserved exchange of
@@ -208,7 +216,7 @@ and is not re-seeded.
 
 **Repairs republish the adiabat.** The magnetization ceiling loads mass at fixed specific
 internal energy, and the density and energy floors add mass or energy outright, so every one
-of them changes $\kappa = p/\rho^\Gamma$. Those cells republish $\kappa$ from the repaired
+of them changes $`\kappa = p/\rho^\Gamma`$. Those cells republish $`\kappa`$ from the repaired
 primitives instead of carrying a ratio describing a state the cell has left
 (`src/eos/ideal_grmhd.cpp`). A Lorentz-factor ceiling is excluded on purpose: it
 changes no thermodynamic quantity. Whenever a repair rewrites the conserved density, the
@@ -351,7 +359,7 @@ Six input keys, three per fluid block. `dual_energy_idx` and `naux` are **not** 
 | `mhd/dual_energy_eta2` | Real | `1.0e-1` | Resync ratio. Non-relativistic: against `max_27(E_tot)`. GR: `eps > eta2*max_27(tau/D)`. `<= 0` makes the resync unconditional | `src/mhd/mhd.cpp` |
 
 The GR flavour also reads `<mhd>/sfloor` — the entropy floor the Kastaun inversions already
-carry (`src/eos/eos.cpp`) — as the floor on $\kappa$, so the two agree by construction
+carry (`src/eos/eos.cpp`) — as the floor on $`\kappa`$, so the two agree by construction
 (`AdiabatFromPrimitive` in `src/mhd/mhd_dual_energy.cpp`).
 
 ## How it runs
@@ -441,8 +449,8 @@ interpolated aux value. See `docs/wiki/Remapping.md`.
   conserved array being written and reports that fluid's flavour, and
   `DualEnergyCoolingDebit` applies the form that flavour requires: the
   non-relativistic auxiliary **is** an internal-energy density and takes the same increment,
-  `u0(dual) -= de`; the GR auxiliary is an adiabat, cooling changes $p$ at fixed $\rho$ and
-  fixed $D$, so $\kappa$ and the internal energy scale by the same factor and the debit is
+  `u0(dual) -= de`; the GR auxiliary is an adiabat, cooling changes $`p`$ at fixed $`\rho`$ and
+  fixed $`D`$, so $`\kappa`$ and the internal energy scale by the same factor and the debit is
   multiplicative, `u0(dual) *= max(1 - de/eint, 1e-3)`. Using either form for the other is a
   units error no test in this repository would catch. `de` must be the **comoving** internal
   energy removed: relativistic cooling therefore divides its conserved-energy increment back
@@ -467,11 +475,11 @@ interpolated aux value. See `docs/wiki/Remapping.md`.
 - **AMR/SMR.** `prolong_prims` is forced by the **non-relativistic** auxiliary and by the
   tabulated EOS, not by the feature: `mesh_refinement.cpp` keys on
   `dual_energy_pdv`. The GR adiabat declines it deliberately — prolonging `D` and `D*kappa`
-  separately and recovering $\kappa$ as their ratio is exactly how passive scalars already
+  separately and recovering $`\kappa`$ as their ratio is exactly how passive scalars already
   cross a coarse/fine boundary (`src/mhd/mhd.cpp`).
   `hydro_w_eaux`/`mhd_w_eaux` are valid `<amr_criterion>` `rvariable` keys reading the aux
   column directly (`src/mesh/refinement_criteria.cpp`); on the GR path that
-  column holds $\kappa$, not an energy.
+  column holds $`\kappa`$, not an energy.
 - **Restart / units.** No dimensional coupling — a pure numerical technique riding on
   whichever EOS/units are configured; the restart interaction is covered above.
 - **remap.** The aux column rides along generically in Keep mode; FloorFade mode reads and
@@ -483,10 +491,10 @@ interpolated aux value. See `docs/wiki/Remapping.md`.
 **Benefit not established for production GRMHD.** The GR flavour's *mechanism* is measured
 (see "How much it actually buys" above) and its *no-op* property is pinned by a test, but its
 benefit to a production accretion run has not been shown. In tests on a magnetized funnel the
-ratio-test switch at $\eta_1 = 10^{-4}$ can override energy-channel states that are still
-accurate (the error is $\epsilon_{\rm mach}\,b^2/u \approx 10^{-5}$ even at
-$b^2/u = 3\times10^{10}$) and heat the funnel, while a failure-only policy
-($\eta_1 = 10^{-12}$) is neutral. Resynchronising with a small or a large $\eta_2$ did not
+ratio-test switch at $`\eta_1 = 10^{-4}`$ can override energy-channel states that are still
+accurate (the error is $`\epsilon_{\rm mach}\,b^2/u \approx 10^{-5}`$ even at
+$`b^2/u = 3\times10^{10}`$) and heat the funnel, while a failure-only policy
+($`\eta_1 = 10^{-12}`$) is neutral. Resynchronising with a small or a large $`\eta_2`$ did not
 change this. Leave the GR flavour off unless a problem is shown to need it, and note that
 isolated Lorentz-factor spikes in cold cells at the temperature floor are a floor-policy
 problem rather than an inversion problem.
@@ -498,7 +506,7 @@ problem rather than an inversion problem.
 | `<hydro>/dual_energy` under SR | Neither the adiabat form nor the p dV form is implemented for special relativity | `src/hydro/hydro.cpp` |
 | `<hydro>/dual_energy` under GR together with `<mesh_refinement>/prolong_primitives = true` | The adiabat crosses coarse/fine boundaries as `D` and `D*kappa`; the primitive round trip cannot carry it | `src/hydro/hydro.cpp` |
 | `<mhd>/dual_energy` under SR | The adiabat form was not ported to SR and the p dV form is not valid there | `src/mhd/mhd.cpp` |
-| `<mhd>/dyn_eos` other than `ideal` on the dynamical path | The auxiliary channel inverts $\kappa$ back to a pressure, which only a gamma-law gas does in closed form. The fixed-metric path needs no test: every non-ideal `<mhd>/eos` is already refused under GR | `src/mhd/mhd.cpp` |
+| `<mhd>/dyn_eos` other than `ideal` on the dynamical path | The auxiliary channel inverts $`\kappa`$ back to a pressure, which only a gamma-law gas does in closed form. The fixed-metric path needs no test: every non-ideal `<mhd>/eos` is already refused under GR | `src/mhd/mhd.cpp` |
 | An EOS without `use_e` (non-relativistic flavour only) | The auxiliary is an internal-energy density; `isothermal_hyd.cpp` never sets `use_e` | `src/hydro/hydro.cpp`, `src/mhd/mhd.cpp` |
 | Riemann solvers outside `{llf,hlle,hllc,roe}` (hydro) / `{llf,hlle,hlld}` (MHD), **non-relativistic flavour only** | Those are the solvers that produce the interface velocity the p dV step needs. The GR solvers are not gated: the adiabat needs no face velocity | `src/hydro/hydro.cpp`, `src/mhd/mhd.cpp` |
 | `<time>/evolution != dynamic` | Both flavours are transport-coupled | `src/hydro/hydro.cpp`, `src/mhd/mhd.cpp` |

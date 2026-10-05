@@ -1,6 +1,9 @@
 > This page mirrors [`docs/remap_usage.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/remap_usage.md) in the repository, which is the authoritative version.
 
-# Restart remap: user guide
+# Remap Usage
+
+This page is the user guide for running a remap. It covers the parameters, the restrictions
+and GR support. For the concepts and the algorithm at user level, see [Remapping](Remapping).
 
 ## Summary
 
@@ -8,10 +11,10 @@ The remap module resamples the state of an existing restart file onto a **new me
 domain, resolution, MeshBlock layout or refinement) at the start of a fresh run. It works with
 any problem generator and needs no pgen code. Use it to widen or shrink a domain, change the
 MeshBlock size for a different rank count, or add and move refinement. Do not use it when you
-need exact conservation of mass, momentum and energy: the transfer is second-order accurate and
-not conservative. See [Remapping](Remapping) for the overview and
-[the implementation notes](Remapping-Implementation-Notes) for the algorithms. The
-design document is `docs/remap_module_design.md`.
+need exact conservation of mass, momentum and energy, because the transfer is second-order
+accurate and not conservative. Developer notes are in
+[the implementation notes](Remapping-Implementation-Notes) and the design document is
+`docs/remap_module_design.md`.
 
 ## Quick start
 
@@ -45,25 +48,25 @@ overwrites the state:
 
 | key | type | default | meaning |
 | --- | --- | --- | --- |
-| `enable` | bool | true (when the block exists) | Master switch, overridable from the CLI. |
-| `source` | string | none | Source restart path. Required. |
+| `enable` | bool | `true` | Master switch, overridable from the CLI. Has no effect unless the `<remap>` block exists. |
+| `source` | string | `""` | Source restart path. Required, an empty value is fatal. |
 | `copy_output_state` | bool | true | Carry `<outputN>` `file_number` and `last_time` forward. |
 | `transition_band` | bool | true | Reconstruct a smooth taper toward the floor across the old domain boundary (TDE style). Set false for pure interpolation, for example in convergence tests. |
-| `band_mode` | string | `auto` | What the band does where the source does not cover the target. `floor` is the Newtonian floor-fade (the historical TDE behaviour), `keep` blends toward the state the pgen already wrote, `auto` gives `keep` in GR and `floor` in Newtonian. Ignored when `transition_band = false`. |
+| `band_mode` | string | `auto` | `auto`, `floor` or `keep` (case-insensitive, other values are fatal). What the band does where the source does not cover the target. `floor` is the Newtonian floor-fade (the historical TDE behaviour), `keep` blends toward the state the pgen already wrote, `auto` gives `keep` in GR and `floor` in Newtonian. Ignored when `transition_band = false`. |
 | `b_coarsen_ok` | bool | false | Accept multi-level MHD sources. B is restricted to the source root grid (cell-centered fields keep full detail). Off by default because fine-level B structure is lost. |
-| `b_taper_root_cells` | int | 4 | Smoothstep taper width of the vector potential outside the source box, in source root cells. |
-| `b_report` | bool | true | Print the face-centered B diagnostics (inverse-curl residual, boundary-field warning). |
+| `b_taper_root_cells` | int | `4` | Smoothstep taper width of the vector potential outside the source box, in source root cells. |
+| `b_report` | bool | true | Print the face-centered B diagnostics (inverse-curl residual, boundary-field warning). The sheet-current warning and a residual of 1e-8 or above are not gated by this key. |
 | `radiation_i0` | bool | true | Remap the angular-grid intensities `i0` when both sides carry `radiation`. |
 
-Consumer-private keys may live in the same block. `tde_external` reads `settle_steps` and
-`settle_passes` (its auto-settle remap passes) from here.
+Consumer-private keys may live in the same block. `tde_external` reads `settle_steps` (int, default 20)
+and `settle_passes` (int, default 1) for its post-remap settle passes.
 
 ## Accuracy and conservation
 
 **The remap is second-order accurate and is not conservative.** Each target cell is the
 arithmetic mean of a few point samples of a trilinear interpolant of the source cell centres,
 with no cell-volume weighting and no donor/acceptor intersection volumes. Total mass, momentum
-and energy change by O(h^2) of whatever the source profile resolves, and by O(1) where the
+and energy change by $`O(h^2)`$ of whatever the source profile resolves, and by $`O(1)`$ where the
 source structure is not resolved on the target grid, so any coarsening remap loses what it
 cannot represent. Re-measure the conserved totals after a remap rather than assuming they
 carried over.
@@ -128,7 +131,7 @@ wrong. Special relativity is refused too.
   interpolation. The metric is evaluated at the source time, which needs a prescribed metric
   (`padm` still holds the pgen's `t = 0` metric while the remap runs). `kFixedGR` does not
   densitize, so nothing is divided out there. The Newtonian magnetic-energy round trip is
-  Newtonian-only, because in GR the O(h^2) E-versus-B inconsistency is absorbed by C2P, FOFC and
+  Newtonian-only, because in GR the $`O(h^2)`$ E-versus-B inconsistency is absorbed by C2P, FOFC and
   the excision reset. No Newtonian floors and no dual-energy preparation run on the GR path.
 - **Face-centered B** through the same metric-free vector-potential route, so div(B) = 0 holds
   to machine precision, including inside horizons. Horizon cells are deliberately not skipped,
@@ -136,7 +139,7 @@ wrong. Special relativity is refused too.
   In `keep` mode, faces the remap does not reach (outside the source box plus taper) keep the
   field the target's own pgen built. Two divergence-free fields meeting face to face are not
   divergence-free at the seam, so the outer taper layer can carry div(B) of order `|B_pgen|/h`.
-  This is measured and reported (`max |div(B)|*h` against `max |B|`, never suppressed by
+  This is measured and reported (`max|div B|*h` against `max|B|`, never suppressed by
   `b_report`). A same-domain remap has no seam and prints nothing.
 - **Radiation.** `i0` requires identical `radiation/nlevel`, `rotate_geo` and `angular_fluxes`
   on both sides (a mismatch is fatal). A group in the source but not the target is skipped with a
@@ -167,7 +170,7 @@ masks of the moment they restart into.
 ## Restrictions (clean fatal errors)
 
 - The source must be hydro or MHD (not both) and free of step-3 internal state: no
-  `<z4c>`/`<cce>`, `<turb_driving>`, `<sink_particles>`, shearing box.
+  `<z4c>`/`<cce>`, `<turbulence>`/`<turb_driving>`, `<sink_particles>`, shearing box.
 - Special-relativistic sources and targets are refused. General-relativistic ones are supported.
 - Source and target relativity classes must match, and so must the CC module type (hydro to
   hydro, mhd to mhd).
@@ -177,9 +180,11 @@ masks of the moment they restart into.
 - An `isothermal` EOS (no energy column) is refused on either end.
 - Both ends must be 3D, whether or not there is a B field to remap.
 - `band_mode = floor` with a GR class.
+- A multi-level MHD source without `b_coarsen_ok = true`.
 - `time/lat = true` cannot be combined with the remap. Remap first, then restart the remapped
   run with LAT. The check lives in the remap module, so it fires for every pgen.
-- `<problem>/remap` and `<problem>/remap_restart_source` are retired spellings from before the
+- The `<problem>` keys `remap`, `remap_restart_source`, `remap_interpolation`,
+  `remap_settle_steps` and `remap_settle_passes` are retired spellings from before the
   module existed. On a fresh start `tde_external` refuses to run when `problem/remap = true` and
   prints the `<remap>` block to write instead. Otherwise (and always on a restart, whose own dump
   may carry the dead keys) they are ignored with a warning.

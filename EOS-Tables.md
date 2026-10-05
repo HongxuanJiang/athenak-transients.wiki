@@ -72,4 +72,4 @@ with the repository can also regenerate them from the inputs above.
 * Timmes, F. X., & Swesty, F. D. 2000, ApJS, 126, 501, and Timmes, F. X., & Arnett, D.
   1999, ApJS, 125, 277 (HELM electron-positron gas)
 
-`docs/wiki/Tabulated-EOS.md` (References) lists what each model takes from them.
+`docs/wiki/Tabulated-EOS.md` (Further reading) lists what each model takes from them.

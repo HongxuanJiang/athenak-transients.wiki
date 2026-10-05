@@ -79,6 +79,9 @@ use the energy channel  if  eint_cons > eta1 * total energy
 otherwise               use the auxiliary channel
 ```
 
+In the code the total energy in this test is floored at 1e-18 (code units) to avoid a zero
+denominator. The eta2 test uses the same floor.
+
 The choice is not written back, so the auxiliary keeps evolving on its own equation. In GR
 the test is `u_int > eta1 * tau`, and it runs after the energy solve, which is why a smaller
 eta1 is preferred in GR than the Newtonian default.
@@ -107,7 +110,7 @@ The run exits at startup, with one exception noted below.
 
 | refused | reason |
 | --- | --- |
-| `dual_energy` under special relativity (hydro and MHD) | no implementation for SR |
+| `dual_energy` under special relativity (hydro and MHD) | no implementation for SR. The check is in both `src/hydro/hydro.cpp` and `src/mhd/mhd.cpp` |
 | GR hydro with `<mesh_refinement>/prolong_primitives = true` | the adiabat crosses coarse/fine boundaries as D and D times kappa, and the primitive round trip cannot carry it |
 | `<mhd>/dyn_eos` other than `ideal` on the dynamical GR path | the adiabat is inverted to a pressure in closed form only for a gamma-law gas |
 | an EOS without `use_e` (non-relativistic flavour) | the auxiliary is an internal-energy density |
@@ -148,13 +151,14 @@ from b^2/u to sigma, where the remedies are mass loading (`sigma_ceiling`,
   at startup. Turning it off against a checkpoint that has the column prints a notice and drops
   the field. A checkpoint that already carries it is trusted as is.
 - **Remap.** The column is carried, floored and reseeded by the remap module. See
-  [Remapping](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Remapping).
+  [Remapping](Remapping).
 
 ### Checking that it works
 
 - Run a high-Mach test with dual energy on and off and compare the pressure. The test problem
-  `dual_energy_cancellation` is described in the
-  [implementation notes](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Dual-Energy-Implementation-Notes#tests-and-example-decks).
+  `dual_energy_cancellation` (`src/pgen/tests/`) is described in the
+  [implementation notes](Dual-Energy-Implementation-Notes#tests). No deck is committed for
+  it.
 - The regression tests require that at eta1 = 1e-4 the GR formalism changes nothing, and that
   at eta1 = 1 it visibly changes the profile. A run that passes the first check and fails the
   second is a feature that has stopped working.
@@ -169,8 +173,8 @@ from b^2/u to sigma, where the remedies are mass loading (`sigma_ceiling`,
 
 ## Further reading
 
-- [Implementation notes](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Dual-Energy-Implementation-Notes): GR derivation and measurements,
-  algorithm details, code map, task order, interactions, refusals with their locations, tests.
+- [Implementation notes](Dual-Energy-Implementation-Notes): how each flavour works, step
+  order, interactions, key files, tests.
 - Example decks: `inputs/TDE_examples/*.athinput` (non-relativistic, tabulated EOS, `<hydro>`).
   GR test decks: `tst/inputs/mub1_gr_dual.athinput` (ships with `dual_energy = false`, switched
   on from the test's argument list) and the `tst/inputs/dual_*.athinput` family.

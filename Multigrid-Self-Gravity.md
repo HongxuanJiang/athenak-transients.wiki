@@ -61,7 +61,7 @@ All keys are in `<gravity>`. Defaults are read from the source.
 | key | type | default | meaning |
 | --- | --- | --- | --- |
 | `threshold` | Real | -1 | Target L2 defect. Below 0 means fixed `niteration` cycles, above 0 means iterate to it, 0 is the auto controller. |
-| `niteration` | int | -1 | V-cycle count (`threshold < 0`) or cap on defect checks (`threshold > 0`). One of `threshold` and `niteration` must be set. |
+| `niteration` | int | -1 | V-cycle count (`threshold < 0`) or cap on defect checks (`threshold > 0`, default cap 160 if `niteration` is not positive). One of `threshold` and `niteration` must be set. `niteration = 0` with a negative `threshold` is fatal. |
 | `solve_every` | int | 1 (at least 1) | Solve on cycles with `ncycle % N == 0`. Ignored if `solve_dt > 0`. |
 | `solve_dt` | Real | absent | Solve interval in code time, must be 0 or more. Above 0 enables a time-based cadence and overrides `solve_every` (a message is printed). |
 | `full_multigrid` | bool | `true` | Use FMG instead of plain V-cycles. Honoured only for a cold solve (fresh start or restart-remap conversion). A warm solve always uses plain V-cycles. |
@@ -80,7 +80,7 @@ All keys are in `<gravity>`. Defaults are read from the source.
 | `coarsest_min_sweeps` | int | 64 (at least 1) | Minimum relaxations on the coarsest root grid. |
 | `mg_prolongation` | string | `tricubic` under AMR, else `trilinear` | Prolongation stencil. Any value other than `tricubic` means trilinear. |
 | `mg_nghost` | int | 1 | Ghost cells on the multigrid levels. Any value above 1 is fatal on a refined mesh. |
-| `mg_fc_symmetric` | bool | `false` | Make the coarse/fine operator symmetric (see the [implementation notes](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Multigrid-Self-Gravity-Implementation-Notes#energy-ledger-and-coarsefine-symmetry)). |
+| `mg_fc_symmetric` | bool | `false` | Make the coarse/fine operator symmetric (see the [implementation notes](Multigrid-Self-Gravity-Implementation-Notes#energy-ledger-and-coarsefine-symmetry)). |
 | `subtract_average` | bool | `mesh->strictly_periodic` | Remove the mean of source and solution. Forced `true` (with a warning) if no face is `zerofixed` or `multipole`, and forced `false` if multipole is on. |
 | `root_on_host` | bool | `true` if the root grid has at most 4096 blocks | Keep the root-grid arrays in host memory. |
 
@@ -91,8 +91,8 @@ All keys are in `<gravity>`. Defaults are read from the source.
 | `same_exchange_stride` | int | 1 (at least 1) | Do a same-level halo exchange only every N smoother steps. |
 | `local_sweeps_per_exchange` | int | 1 (at least 1) | Local red and black sweeps between exchanges. |
 | `reduced_exchange_max_edge` | int | 4 (at least 0) | Largest level edge length (cells) for which the reduced exchange applies. |
-| `ca_pack_smoother` | string | `rbgs` | Communication-avoiding smoother: `rbgs`, `jacobi`, `chebyshev` or `chebyshev2`. |
-| `ca_pack_cheb_lambda_min`, `ca_pack_cheb_lambda_max` | Real | 0.7, 1.95 | Chebyshev eigenvalue bounds. The upper bound is forced above the lower one. |
+| `ca_pack_smoother` | string | `rbgs` | Smoother for multi-rank runs that use the reduced same-level exchange: `rbgs` (red-black Gauss-Seidel, the default), `jacobi`, or `chebyshev` (same as `chebyshev2`). Only `jacobi` and `chebyshev` change the arithmetic, and only on more than one rank. Any other string means `rbgs`. |
+| `ca_pack_cheb_lambda_min`, `ca_pack_cheb_lambda_max` | Real | 0.7, 1.95 | Chebyshev eigenvalue bounds. If the upper bound is not above the lower one, the code sets it to the lower bound plus 1.0. |
 | `distributed_coarse_solve` | bool | `false` | Only the owner rank runs the root and octet bottom solve and broadcasts the result. Effective only on multiple ranks with refinement. |
 
 ### Boundaries and multipole
@@ -115,7 +115,7 @@ All keys are in `<gravity>`. Defaults are read from the source.
 | `show_defect` | string or int | `"0"` | 0 or false is off, 1 or true prints the final defect, 2 or more prints each iteration. |
 | `show_timing` | bool | `false` | Print a per-solve phase timing line. |
 | `mg_verbose` | int | 0 (at least 0) | Gates exactly one warning: a multipole source with cancelling total mass. |
-| `lat_time_centered_work` | bool | `false` | LAT only. Time-centred gravitational work for an exact energy ledger (see the implementation notes). |
+| `lat_time_centered_work` | bool | `false` | LAT only. Time-centred gravitational work for an exact energy ledger. Fatal unless `time/lat` is on, `rho_grav_min` is at most `hydro/dfloor`, `mask_radius` is off and there is no `<sink_particles>` block. Also needs `solve_dt > 0` or `solve_every = 1` (see the implementation notes). |
 | `lat_boundary_flux_diagnostics`, `lat_ledger_debug` | bool | `false` | Extra ledger columns and per-window printing. The first requires `lat_time_centered_work`. |
 | `reciprocity_test` | bool | `false` | Run the reciprocity diagnostic of the coarse/fine operator at startup. Its tuning keys (`reciprocity_*`) are for developers. |
 
@@ -126,7 +126,7 @@ All keys are in `<gravity>`. Defaults are read from the source.
 | `hydro_srcterms/self_gravity` | absent | Legacy alias. If `true` without `gravity/self_gravity = true`, the run aborts. |
 | `problem/external_bh_gravity_source` | `true` for `tde_external` | Analytic softened black-hole potential, added in the same kernel but separate from the solved potential. |
 | `problem/bh_grav_rho_min` | 0 | Density floor for the external black-hole branch. |
-| `sink_particles/newton_g` | `four_pi_G/(4 pi)` | G for sink potentials when `<units>` is absent. |
+| `sink_particles/newton_g` | `gravity/four_pi_G` divided by 4 pi | G for the sink potentials. Read only when `<units>` is absent, since otherwise G comes from the unit system. Fatal if G cannot be determined. |
 
 ## How it works
 
@@ -189,7 +189,11 @@ fine grid   smooth <-prolong---- smooth <-prolong---- ... (correct upwards)
   `lat_neighbor_limiter` to be `all` or `hybrid`.
 - Ion-neutral (two-fluid) packs are refused, because there is no single gravity source
   density. LAT with self-gravity needs exactly one of hydro and MHD.
-- See [Local Adaptive Time Stepping](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Local-Adaptive-Time-Stepping).
+- `gravity/lat_time_centered_work = true` is checked when the gravity object is built. It
+  needs `time/lat`, `rho_grav_min` at most `hydro/dfloor`, no `mask_radius` and no
+  `<sink_particles>` block, and it needs `solve_dt > 0` or `solve_every = 1` so that the
+  window-end potential is solved every window. Otherwise the run stops with an error.
+- See [Local Adaptive Time Stepping](Local-Adaptive-Time-Stepping).
 
 ### Sinks and point masses
 
@@ -235,14 +239,14 @@ them agree to the solver tolerance.
   field only.
 - `tde_external` uses self-gravity to hold the star together while the black hole acts through
   a user source term. Its user source terms are not LAT-safe when the translating frame is on.
-- Decks that switch self-gravity on: `inputs/TDE_examples/*` (5 decks) and
-  `inputs/sink_particles/creation.athinput`.
+- Decks that switch self-gravity on: the five decks in `inputs/TDE_examples/` and
+  `inputs/sink_particles/creation.athinput`. `inputs/sink_particles/bondi.athinput` has no
+  `<gravity>` block.
 
 ## Further reading
 
-- [Implementation notes](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Multigrid-Self-Gravity-Implementation-Notes): discretisation, the
-  coupling kernel, cycle details, LAT scheduling mechanics, AMR octets, energy ledger and
-  coarse/fine symmetry, code map, known issues, tests.
+- [Implementation notes](Multigrid-Self-Gravity-Implementation-Notes): solver structure,
+  coupling, LAT scheduling, AMR octets, energy ledger, key files, known issues, tests.
 - Mullen, Hanawa and Gammie (2020): the flux-consistent gravitational-work source form.
 - `docs/lat_implementation_note.tex`, section "Self-Gravity" and the constraint list: the
   authoritative statement of LAT and gravity synchronization.

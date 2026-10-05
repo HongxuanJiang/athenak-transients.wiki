@@ -6,7 +6,7 @@
 
 The tabulated equations of state replace the gamma-law and isothermal closures with a 2-D
 table of pressure, specific internal energy and ionization/dissociation fractions as functions
-of density and temperature. The tables are computed offline (see [EOS Tables](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/EOS-Tables)) and
+of density and temperature. The tables are computed offline (see [EOS Tables](EOS-Tables)) and
 read at startup. Two families exist: a hydrogen-only Saha table (`saha_table`) and a family of
 hydrogen plus helium local-thermodynamic-equilibrium (LTE) tables (`lte_table_*`) that include
 H2 dissociation, ionization, degenerate electrons and, optionally, radiation pressure.
@@ -56,12 +56,12 @@ The keys that matter most:
 
 - **`eos`** selects the table family and chemistry model. It must match the table file.
 - **`table`** is the path to the `.table` file.
-- **`sfloor = 0.0`** is required. Any positive value is a fatal error.
+- **`sfloor = 0.0`** is required. Any positive value, including the default, is a fatal error.
 - **`tfloor_kelvin`** sets the temperature floor in Kelvin. It supersedes the code-unit `tfloor`.
 - **`lte_bounds`** (or `saha_bounds`) chooses what happens outside the table: `error` aborts,
   `clamp` extrapolates (see How it works). The example deck uses `clamp`.
 - **`dual_energy`** is not an EOS key but is usually switched on with a tabulated EOS (see
-  [Dual Energy](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Dual-Energy)).
+  [Dual Energy](Dual-Energy)).
 
 ## Full parameter table
 
@@ -76,7 +76,7 @@ once when the EOS is built.
 | `pfloor` | real | `FLT_MIN` | Pressure floor. For a tabulated EOS this raises the effective temperature floor through a monotonic-field inversion, not a raw energy clamp. |
 | `tfloor` | real | `FLT_MIN` | Code-unit temperature floor. Only relevant if `tfloor_kelvin` is absent. |
 | `tfloor_kelvin` | real | unset (`tfloor` applies) | Temperature floor in Kelvin, converted with the EOS temperature unit and folded into the precomputed energy-floor curve. |
-| `sfloor` | real | `FLT_MIN` | Must be exactly 0. Any value above 0 is fatal at construction. |
+| `sfloor` | real | `FLT_MIN` | Must be set to 0. Any value above 0 is fatal at construction, and the default `FLT_MIN` is above 0, so the key cannot be omitted. |
 | `cs_ceil` | real | 0 (off) | Sound-speed ceiling. When set, a per-density energy ceiling curve is precomputed. |
 | `vceil` | real | `FLT_MAX` | Velocity-magnitude ceiling (non-relativistic, generic to all EOS). |
 | `saha_bounds` | `error` or `clamp` | `error` | Out-of-table policy for `saha_table`, and for `lte_table_*` when `lte_bounds` is absent. |
@@ -98,9 +98,10 @@ restart headers carries restart-compatibility information and is not meant to be
 suffix: `lte_table_hhe`, `lte_table_t13`, `lte_table_scvh1995_hhe`, `lte_table_scvh_t13_union`,
 `lte_table_scvh_t13_helm_union`, `lte_table_scvh_t13_cp_union`,
 `lte_table_scvh_t13_cp_helm_union`, `lte_table_chabrier2021_t13_helm_union`,
-`lte_table_hybrid_hhe_t13`. Only `lte_table_t13`, `lte_table_scvh_t13_cp_helm_union` and
-`lte_table_chabrier2021_t13_helm_union` (with or without `_prad`) have a generator job and
-are maintained. See the limitations below.
+`lte_table_hybrid_hhe_t13`. Only four of these have a generator job in
+`scripts/generate_lte_table.py`: `lte_table_t13_prad`, `lte_table_scvh_t13_cp_helm_union_prad`,
+`lte_table_chabrier2021_t13_helm_union` and `lte_table_chabrier2021_t13_helm_union_prad`.
+Those four are maintained. See the limitations below.
 
 ## How it works
 
@@ -178,24 +179,32 @@ assume double precision. The cache size scales with `lte_cache_eps_factor`.
 
 ## Practical guidance
 
-### Shipped tables
+### Tables and generator jobs
 
-Tables are built with the generator ([EOS Tables](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/EOS-Tables)). The ones used by the examples:
+The repository does not contain any `.table` file. Generate them with
+`scripts/generate_lte_table.py` and `scripts/generate_saha_table.py`, or fetch the main one with
+`get_eos_table.sh`, or download release assets. See [EOS Tables](EOS-Tables) for the
+commands, the job list and where AthenaK looks for the files. The generator jobs and the files
+they write are:
 
-| file | table type | X | Y |
-| --- | --- | --- | --- |
-| `lte_t13_prad_eos.table` | `lte_t13_prad_lte` | 0.70 | 0.30 |
-| `scvh_t13_cp_helm_union_prad_640.table` | `lte_scvh_t13_cp_helm_union_prad` | 0.70 | 0.30 |
-| `chabrier2021_t13_helm_union_640.table` | `lte_chabrier2021_t13_helm_union` (no radiation) | 0.70 | 0.30 |
-| `chabrier2021_t13_helm_union_prad_640.table` | `lte_chabrier2021_t13_helm_union_prad` | 0.70 | 0.30 |
-| `..._prad_640_X745Y255.table` | same, with radiation | 0.745 | 0.255 |
-| `..._prad_640_X550Y450.table` | same | 0.550 | 0.450 |
-| `..._prad_640_X200Y800.table` | same | 0.200 | 0.800 |
-| `..._prad_640_X038Y062.table` | same | 0.380 | 0.620 |
-| `..._prad_640_X000Y100.table` | same | 0.000 | 1.000 |
-| `saha_hydrogen.table` | `saha_hydrogen_lte` | 1 | 0 |
+| job | output file | table type | X | Y |
+| --- | --- | --- | --- | --- |
+| `lte_t13_prad` | `lte_t13_prad_eos.table` | `lte_t13_prad_lte` | 0.70 | 0.30 |
+| `scvh_t13_cp_helm_union_prad_640` | `scvh_t13_cp_helm_union_prad_640.table` | `lte_scvh_t13_cp_helm_union_prad` | 0.70 | 0.30 |
+| `chabrier2021_t13_helm_union_640` | `chabrier2021_t13_helm_union_640.table` | `lte_chabrier2021_t13_helm_union` (no radiation) | 0.70 | 0.30 |
+| `chabrier2021_t13_helm_union_prad_640` | `chabrier2021_t13_helm_union_prad_640.table` | `lte_chabrier2021_t13_helm_union_prad` | 0.70 | 0.30 |
+| `chabrier2021_t13_helm_union_prad_640_X745Y255` | `..._prad_640_X745Y255.table` | `lte_chabrier2021_t13_helm_union_prad` | 0.745 | 0.255 |
+| `chabrier2021_t13_helm_union_prad_640_X620Y380` | `..._prad_640_X620Y380.table` | `lte_chabrier2021_t13_helm_union_prad` | 0.62 | 0.38 |
+| `chabrier2021_t13_helm_union_prad_640_X550Y450` | `..._prad_640_X550Y450.table` | `lte_chabrier2021_t13_helm_union_prad` | 0.55 | 0.45 |
+| `chabrier2021_t13_helm_union_prad_640_X200Y800` | `..._prad_640_X200Y800.table` | `lte_chabrier2021_t13_helm_union_prad` | 0.20 | 0.80 |
+| `chabrier2021_t13_helm_union_prad_640_X038Y062` | `..._prad_640_X038Y062.table` | `lte_chabrier2021_t13_helm_union_prad` | 0.38 | 0.62 |
+| `chabrier2021_t13_helm_union_prad_640_X000Y100` | `..._prad_640_X000Y100.table` | `lte_chabrier2021_t13_helm_union_prad` | 0.00 | 1.00 |
+| `generate_saha_table.py` | `saha_hydrogen.table` | `saha_hydrogen_lte` | 1 | 0 |
 
-All Chabrier tables are 640 x 640. `saha_hydrogen.table` is 256 x 512.
+In the output column `...` stands for `chabrier2021_t13_helm_union`.
+All LTE tables are 640 x 640. `saha_hydrogen.table` is 256 x 512. The decks in `inputs/` and
+`tst/inputs/` use `chabrier2021_t13_helm_union_prad_640.table` and, in one test,
+`chabrier2021_t13_helm_union_640.table`.
 
 ### Restrictions and refusals
 
@@ -248,7 +257,7 @@ not the one that produced it.
 | symptom | fix |
 | --- | --- |
 | Fatal error at construction about `sfloor` | Set `sfloor = 0.0`. |
-| Fatal error about the table type | The `eos` name does not match the table's `table_type`. Use the pair from the shipped table list. |
+| Fatal error about the table type | The `eos` name does not match the table's `table_type`. Use the pair from the table list above. |
 | Abort with an out-of-bounds message | The query left the table range. `clamp` extrapolates instead of aborting. |
 | Restart refuses to start | The EOS or table differs from the one recorded. Use the original, or `allow_reinterpretive_restart = true` if the change is intended. |
 | Temperatures wrong by a constant factor in new code | A direct read of the `<units>` temperature is off by mu m_u / m_H under a tabulated EOS. Use the EOS unit (see above). |
@@ -260,16 +269,20 @@ from disk at startup, with no broadcast. Memory is described above.
 
 ### Limitations
 
-- The C++ loader recognizes more `table_type` strings than the current generator can produce
-  (the simple `lte_hhe`, the hybrid `lte_hybrid_hhe_t13`, and eight of the twelve masked-union
-  types). Treat these `eos` names as unmaintained unless a table for them comes from elsewhere.
+- The C++ loader recognizes more `table_type` strings than the current generator can produce:
+  the simple `lte_hhe`, the hybrid `lte_hybrid_hhe_t13`, and the masked-union set. The loader
+  has 12 masked-union types (the `_prad` and non-radiation form of six models). The generator
+  implements only two of those models, `scvh_t13_cp_helm_union` and
+  `chabrier2021_t13_helm_union`, and has a job for three of the 12 types
+  (`lte_scvh_t13_cp_helm_union_prad` and both Chabrier types). The other nine are unmaintained,
+  like `lte_hhe` and the hybrid family, unless a table for them comes from elsewhere.
 - Diagnostic columns in the t13 and union tables are loaded into host memory and then discarded.
 
 ## Further reading
 
-- [Implementation notes](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Tabulated-EOS-Implementation-Notes): code map, solver internals,
-  restart mechanics, known issues, tests.
-- [EOS Tables](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/EOS-Tables): generating tables and where they live.
+- [Implementation notes](Tabulated-EOS-Implementation-Notes): loader, inverse cache,
+  restart provenance, key files, known issues, tests.
+- [EOS Tables](EOS-Tables): generating tables, where they live and how to share them.
 - Tomida et al. (2013), Appendix 1: the `t13` chemistry.
 - Saumon, Chabrier & Van Horn (1995): the SCvH dense-fluid H/He EOS.
 - Chabrier et al. (2021): the dense-fluid H/He EOS used by `chabrier2021_t13_helm_union`.

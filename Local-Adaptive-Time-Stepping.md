@@ -2,6 +2,8 @@
 
 # Local Adaptive Time Stepping (LAT)
 
+LAT lets each MeshBlock advance with its own power-of-two multiple of the finest time step, conservatively, in hydrodynamic runs.
+
 > **LAT for MHD and GRMHD.** In this release, LAT is available for hydrodynamics, including self-gravity. The development version of the code also supports LAT for MHD and GRMHD, including GRMHD on dynamical spacetimes. These paths are not included in this public release. They are available on request from Hong-Xuan Jiang (masterjoe2000@outlook.com).
 
 ## Summary
@@ -38,7 +40,7 @@ For a run with self-gravity, `<gravity>/solve_dt` is also required (see below).
 | key | what it does |
 | --- | --- |
 | `time/lat` | Master switch. |
-| `time/lat_levels` | Number of doublings. The largest allowed step is 2^lat_levels times the finest one. Default 1, range 1 to 20. |
+| `time/lat_levels` | Number of doublings. The largest allowed step is `2^lat_levels` times the finest one. Default 1, range 1 to 20. |
 | `gravity/solve_dt` | Required with self-gravity. The potential is frozen during a window, so this key caps the window length. |
 | `time/hydro_lat_min_bin_count` | Smallest number of blocks a bin may hold. Set it explicitly to get the same result on different rank counts. |
 | `time/lat_diagnostics` | Print the bin tables, for checking what LAT decided. |
@@ -51,7 +53,7 @@ the table.
 | key | type | default | meaning |
 | --- | --- | --- | --- |
 | `time/lat` | bool | off | Master switch. If absent, the legacy `time/hydro_lat` is used. |
-| `time/lat_levels` | int | 1 (clamped to 1 to 20) | Number of factor doublings. The largest factor is 2^lat_levels. |
+| `time/lat_levels` | int | 1 (clamped to 1 to 20) | Number of factor doublings. The largest factor is `2^lat_levels`. |
 | `time/lat_same_level` | bool | `false` | Allow different factors on blocks of the same AMR level. When false, each level collapses to one bin. |
 | `time/lat_same_level_max_ratio` | int | 1 | Largest factor ratio between same-level neighbours. Must be 1, 2, 4 or 8, otherwise fatal. |
 | `time/lat_neighbor_limiter` | string | `"all"` | `all`, `hybrid` or `face`. How many neighbour slots the time-step limiter uses. Anything else is fatal. |
@@ -61,9 +63,8 @@ the table.
 | `time/hydro_lat_gid_reorder` | bool | `true` | Reorder blocks so each rank owns a slice of every bin. |
 | `time/hydro_lat_post_amr_rebalance` | bool | value of `hydro_lat_gid_reorder` | Allow the LAT rebalance after a mesh change. `true` together with `hydro_lat_gid_reorder = false` is fatal. |
 | `time/hydro_lat_defer_final_exchange` | bool | unset (derived from capabilities) | Drop the redundant bin-final state exchange. An explicit `false` vetoes the derived choice. |
-| `time/hydro_lat_max_nmb_per_rank` | int | none | Refused: fatal on a fresh start. Use `mesh_refinement/max_nmb_per_rank`. A copy in a restart header is dropped with one rank-0 message. |
-| `time/hydro_subcycle`, `time/hydro_subcycle_factor` | bool, int | `false`, 1 | The non-LAT global subcycling path. Under LAT both are overwritten (`hydro_subcycle = true`, `hydro_subcycle_factor` = 2^lat_levels). |
-| `mesh_refinement/max_nmb_per_rank` | int | unset (`ceil(nb/nranks)`) | The per-rank block cap that the LAT partition uses. Only consulted on adaptive meshes. On a static mesh the cap collapses to the minimum, which pins the rank cuts to equal block counts. |
+| `time/hydro_subcycle`, `time/hydro_subcycle_factor` | bool, int | `false`, 1 | The non-LAT global subcycling path. Under LAT both are overwritten (`hydro_subcycle = true`, `hydro_subcycle_factor` = `2^lat_levels`). |
+| `mesh_refinement/max_nmb_per_rank` | int | none | Per-rank block cap, also used by the LAT partition. Required on adaptive meshes, otherwise fatal. On a static mesh it is not read and the cap collapses to the minimum, which pins the rank cuts to equal block counts. |
 | `mesh_refinement/sticky_load_balance` | bool | `false` | Honoured only when LAT is on (a message says it is ignored otherwise), and skipped whenever a LAT factor rebalance is active. |
 | `gravity/solve_dt` | Real | none | Required (greater than 0) with LAT and self-gravity. The potential is frozen inside a window, so this bounds the window length. Missing or non-positive is fatal. |
 | `sink_particles/lat_window_motion_cells` | Real | 1.0 | How many finest cells a sink may move in one window. Larger values allow longer windows. |
@@ -77,11 +78,11 @@ names without `hydro_`. In the other direction, `lat_min_bin_count`, `lat_gid_re
 ## How it works
 
 **Bins and windows.** Each block computes the largest time step it can take on its own.
-The ratio to the global minimum is rounded down to a power of two, capped at 2^lat_levels, and
+The ratio to the global minimum is rounded down to a power of two, capped at `2^lat_levels`, and
 called the block's factor f (1, 2, 4, ...). Several rules then reduce factors where they are
 unsafe: a problem cap, sink pins, the AMR-level collapse, a minimum bin
 population and a neighbour limiter that keeps neighbouring factors close (details in the
-[implementation notes](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Local-Adaptive-Time-Stepping-Implementation-Notes#how-the-factors-are-chosen)).
+[implementation notes](Local-Adaptive-Time-Stepping-Implementation-Notes#how-the-factors-are-chosen)).
 
 The largest surviving factor sets the length of a **window**, which is that many finest
 steps. Inside a window the driver runs one **tick** per finest step. On tick k, exactly the
@@ -182,7 +183,6 @@ windows when the sink moves slowly.
 | --- | --- |
 | Little or no speedup | Most blocks are in the finest bin, or the AMR-level collapse (`lat_same_level = false`) forces whole levels to factor 1. Check `lat_diagnostics`. |
 | Fatal error about `solve_dt` | Add a positive `gravity/solve_dt`. |
-| Fatal error about `hydro_lat_max_nmb_per_rank` | Remove it and use `mesh_refinement/max_nmb_per_rank`. |
 | Results differ when the rank count changes | Set `hydro_lat_min_bin_count` explicitly. |
 
 ### Performance
@@ -203,13 +203,12 @@ balancing tool.
 
 ## Further reading
 
-- [Implementation notes](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Local-Adaptive-Time-Stepping-Implementation-Notes): factor selection
-  passes, tick loop, load balance, log lines, code map, module interactions, known issues, tests.
+- [Implementation notes](Local-Adaptive-Time-Stepping-Implementation-Notes): factor selection,
+  tick loop, load balance, limitations, tests, key files.
 - Example deck: `inputs/TDE_examples/tde_05_fallback_lat.athinput`.
 - Design note `docs/lat_implementation_note.tex` / `.pdf`: scope, user controls, factor
   metadata, masks, boundary exchange, delayed flux correction, self-gravity, GID ordering, the
   load-balance objective, AMR and state migration, restart semantics, performance, invariants.
-  (Its scope and "current production configuration" sections are out of date. The algorithmic
-  sections are not.)
+  The `.pdf` may lag the `.tex`.
 - Berger and Colella (1989), *J. Comput. Phys.* **82**, 64: the refluxing generalised here to bin boundaries.
 - Gottlieb (2009): the SSPRK(2,2) tableau whose dense output is used for mixed-cadence ghosts.

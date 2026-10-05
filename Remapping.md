@@ -2,6 +2,10 @@
 
 # Remapping
 
+This page explains how the remap works: the concepts, the algorithm at user level and an
+overview of the parameters. To run a remap, including the full parameter reference, the
+restriction list and GR support, see [Remap Usage](Remap-Usage).
+
 ## Summary
 
 The remap module loads the state of an existing AthenaK restart file onto a **new mesh** at
@@ -12,19 +16,19 @@ the magnetic field so that it is divergence-free to machine precision, and conti
 time step and cycle number from the source run. The TDE external-restart remap is a thin
 wrapper around it.
 
-**Use it** to continue a run on a mesh the checkpoint was not written for: widen or shrink the
-domain, change the MeshBlock size for a different rank count, or add or move refinement.
+**Use it** to continue a run on a mesh the checkpoint was not written for. Typical cases are to
+widen or shrink the domain, change the MeshBlock size for a different rank count, or add or move
+refinement. For a plain continuation on the same mesh, use an ordinary restart.
 
 **Do not use it** when you need exact conservation (the transfer is not conservative, see
-below), for a 2D run, with an evolved spacetime (`<z4c>`), or together with LAT in the same
-run. For a plain continuation on the same mesh, use an ordinary restart.
+below), for a 2D run, with an evolved spacetime (`<z4c>`), or together with LAT in the same run.
 
-Cost: one host-side, single-threaded pass at startup (no GPU). It is a one-time cost, not a per-cycle one.
+The cost is one host-side, single-threaded pass at startup (no GPU), paid once and not per cycle.
 
 ## Quick start
 
 Add a `<remap>` block to the deck of the new run and start it normally with `athena -i`
-(not `-r`):
+(not `-r`).
 
 ```ini
 <remap>
@@ -41,37 +45,21 @@ Things to know before the first run:
   restart, then restart that file with `time/lat = true`.
 - Re-measure the conserved totals after a remap. They are not carried over exactly.
 
-Parameters that matter most:
+## Parameters
 
-| key | what it does |
-| --- | --- |
-| `source` | Path of the source restart file. Required. |
-| `band_mode` | What happens where the new domain extends past the old one. `auto` picks `floor` for Newtonian runs and `keep` for GR runs. |
-| `b_taper_root_cells` | Width, in source root cells, over which B fades to zero outside the old box. |
-| `b_coarsen_ok` | Needed to accept a multi-level MHD source, at the price of losing fine-level B structure. |
-| `transition_band` | Set `false` for pure interpolation, for example in convergence tests. |
+All keys live in `<remap>`, and the block only takes effect if it exists. The full reference with
+types and defaults is in [Remap Usage](Remap-Usage). The keys that matter most are
 
-See [Remap Usage](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Remap-Usage) for the user guide, including GR support and the restriction list.
+| key | default | what it does |
+| --- | --- | --- |
+| `source` | `""` | Path of the source restart file. Required. |
+| `band_mode` | `auto` | What happens where the new domain extends past the old one. `auto` picks `floor` for Newtonian runs and `keep` for GR runs. |
+| `b_taper_root_cells` | `4` | Width, in source root cells, over which B fades to zero outside the old box. |
+| `b_coarsen_ok` | `false` | Needed to accept a multi-level MHD source, at the price of losing fine-level B structure. |
+| `transition_band` | `true` | Set `false` for pure interpolation, for example in convergence tests. |
 
-## Full parameter table
-
-All keys are in `<remap>`. The block only takes effect if it exists.
-
-| key | type | default | meaning |
-| --- | --- | --- | --- |
-| `enable` | bool | `true` | Master switch, overridable from the command line. |
-| `source` | string | `""` | Source restart path. An empty value is fatal once the remap runs. |
-| `transition_band` | bool | `true` | Reconstruct the boundary taper. `false` gives pure interpolation. |
-| `band_mode` | string | `"auto"` | `auto`, `floor` or `keep` (case-insensitive). `auto` gives `keep` for GR classes and `floor` for Newtonian. An unknown value is fatal. |
-| `b_coarsen_ok` | bool | `false` | Accept a multi-level MHD source. B is restricted to the source root grid. Cell-centered fields keep full detail. |
-| `b_taper_root_cells` | int | 4 | Smoothstep taper width of the vector potential outside the source box, in source root cells. |
-| `b_report` | bool | `true` | Print the face-centered B diagnostics. The sheet-current warning and the residual warning at 1e-8 or above are not gated by this key. |
-| `radiation_i0` | bool | `true` | Remap the angular intensities `i0` if both sides carry `<radiation>`. |
-| `copy_output_state` | bool | `true` | Carry `<outputN>` `file_number` and `last_time` forward into the new run's own dumps (matched by block name). |
-
-Consumer-private keys may sit in the same block and are read only by the problem generator that
-owns them. `tde_external` reads `settle_steps` (int, default 20) and `settle_passes` (int,
-default 1) for its post-remap settle passes.
+The remaining keys are `enable`, `b_report`, `radiation_i0` and `copy_output_state`. Consumer-private
+keys may sit in the same block. `tde_external` reads `settle_steps` and `settle_passes` there.
 
 ## How it works
 
@@ -111,7 +99,7 @@ source restart --> read source blocks --> sample gas (CC) --> rebuild B (FC) -->
 ### What is not conserved
 
 The remap is second-order accurate and **not conservative**. Mass, momentum and energy drift
-by an amount of order h squared for what the source resolves, and by order one for structure the target grid
+by an amount of order $`h^2`$ for what the source resolves, and by order one for structure the target grid
 cannot resolve (any coarsening loses what it cannot represent). Two things are exact:
 coincident cells are copied, and div(B) is zero on every target block. Making the transfer
 conservative would need an exact intersection-volume algorithm and a matching B restriction, and
@@ -119,17 +107,10 @@ is out of scope. The total energy also falls by the unresolved kinetic energy, b
 
 ### What is refused
 
-The run exits with a clear message for:
-
-- `time/lat = true` in the same run.
-- `<z4c>` or `<cce>` on either end (permanently), and a source that contains `<turbulence>` or `<turb_driving>`, `<sink_particles>` or a shearing box.
-- Special-relativistic runs, 2D runs (3D is required on both ends), and an `isothermal` EOS on either end.
-- A mismatch of relativity class, of the CC module type (hydro to hydro, mhd to mhd), or of the fluid EOS (column count, tabulated versus analytic, and `gamma` to 1e-12 for a gamma-law gas). Floors only warn.
-- `band_mode = floor` with a GR class.
-- A multi-level MHD source without `b_coarsen_ok = true`.
-- The retired `<problem>` keys `remap`, `remap_restart_source`, `remap_interpolation`, `remap_settle_steps` and `remap_settle_passes`. On a fresh start `tde_external` refuses `problem/remap = true` and prints the `<remap>` block to write instead. In other cases, and always on a restart, they only warn.
-
-`<units>` differences (`bhmass_msun`, `density_cgs`, `mu`) only warn.
+The run exits with a clear message for LAT in the same run, `<z4c>` or `<cce>` on either end,
+unsupported source physics, special relativity, non-3D runs, an `isothermal` EOS, and any mismatch
+of relativity class, CC module type or fluid EOS. The full list is in the restrictions section of
+[Remap Usage](Remap-Usage). A multi-level MHD source also needs `b_coarsen_ok = true`.
 
 ### Checking the result
 
@@ -148,7 +129,7 @@ The run exits with a clear message for:
 | Fatal error on a multi-level MHD source | Set `b_coarsen_ok = true` and accept the loss of sub-root B structure (a warning is printed). |
 | Sheet-current warning | The source B threads the old domain boundary, so a widening remap creates taper currents outside the old box. This is physically unavoidable. |
 | Divergence reported at the taper edge (keep mode) | Two divergence-free fields meet at a seam. The outer taper layer can carry div(B) of order the pgen B over h. A same-domain remap has no seam. |
-| Transient in the first cycles (GR, strong B) | Gas is remapped verbatim while B is rebuilt, so E and B are inconsistent at order h squared. It is absorbed by C2P, FOFC and excision as a one-time transient. |
+| Transient in the first cycles (GR, strong B) | Gas is remapped verbatim while B is rebuilt, so E and B are inconsistent at order $`h^2`$. It is absorbed by C2P, FOFC and excision as a one-time transient. |
 
 ### Performance
 
@@ -159,14 +140,11 @@ is bitwise identical for different rank counts.
 
 ### Writing a problem generator that participates
 
-A pgen may enroll `user_remap_skip_func`, `user_remap_loaded_func` and `user_remap_post_func`
-inside its pgen function, before the auto-remap call, and should skip its own full
-initialization when `remap::IsAutoRemapEnabled(pin)` is true. See [Remap Usage](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Remap-Usage).
-After a programmatic mid-run call to `LoadAndApplyRemap`, call `Driver::InitBoundaryValuesAndPrimitives(pm)`.
+A pgen can enroll hooks that run around the remap. See the pgen participation section of
+[Remap Usage](Remap-Usage).
 
 ## Further reading
 
-- [Implementation notes](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Remapping-Implementation-Notes): samplers, thermal energy, GR
-  un-densitization, vector-potential construction, step-by-step flow, code map, numbered limitations.
-- [Remap Usage](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/wiki/Remap-Usage): user guide with accuracy statement, GR support and restrictions.
+- [Implementation notes](Remapping-Implementation-Notes): the stages, known limitations, tests and key files.
+- [Remap Usage](Remap-Usage): user guide with accuracy statement, GR support and restrictions.
 - `docs/remap_module_design.md`: the authoritative design.

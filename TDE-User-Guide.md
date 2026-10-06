@@ -7,7 +7,7 @@ workflow of this repository.  The workflow is the one described in
 
 > Jiang, H.-X., Yang, M., Velasco-Romero, D. A., Yu, F., Xia, J.-Z., Li, X., and Mizuno, Y.,
 > *An End-to-End Numerical Framework for Tidal Disruption Events with AthenaK*,
-> The Astrophysical Journal Supplement Series (in revision).
+> The Astrophysical Journal Supplement Series (accepted).
 
 **Scope.**  This repository is a fork of AthenaK (Stone et al. 2024).  We maintain and
 support only the TDE workflow of the paper: the `tde_external` problem generator and the
@@ -172,8 +172,7 @@ The table is a `640 x 640` grid in `ln(rho)` and `ln(T)`, for `X_H = 0.7` and
 `Y_He = 0.3` without metals, and it covers `-20 <= log10(rho / g cm^-3) <= 3` in density.  The
 generator job covers `0 <= log10(T / K) <= 10`.  The file format, the generator, and
 the checks are described in [`../eos_tables.md`](EOS-Tables) and
-[`../wiki/Tabulated-EOS.md`](Tabulated-EOS).  The design of the EOS
-is documented in [`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/eos_implementation_note.pdf).
+[`../wiki/Tabulated-EOS.md`](Tabulated-EOS).
 
 Place the table where the decks find it.  The example decks use
 `table = ../chabrier2021_t13_helm_union_prad_640.table`, which is resolved relative to the
@@ -242,7 +241,7 @@ table.  This avoids the closure mismatch of a polytropic star mapped onto a tabu
 EOS.  A short velocity damping (`relax_damp`, `relax_tau`, `relax_t_end`, `relax_radius`)
 removes the residual motion of the discretized star in the first `0.2 t0`.  The mode
 `legacy_polytrope` builds a Lane-Emden star instead.  See
-[`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/eos_implementation_note.pdf) and the section
+[`../wiki/Tabulated-EOS.md`](Tabulated-EOS) and the section
 "EOS-balanced stellar initialization" of the paper.
 
 ### Translating frame and BH potential
@@ -382,8 +381,7 @@ whole box.  Neighboring blocks differ by at most a factor of two, and conservati
 mixed-step interfaces is enforced with time-integrated flux corrections, including the
 gravitational work.  In the production benchmark of the paper LAT reduces the number of
 MeshBlock updates by 85% and increases the throughput by a factor of 3.1.  Details:
-[`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping) and
-[`../lat_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/lat_implementation_note.pdf).
+[`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping).
 
 **LAT for MHD and GRMHD.** In this release, LAT is available for hydrodynamics, including self-gravity. The development version of the code also supports LAT for MHD and GRMHD, including GRMHD on dynamical spacetimes. These paths are not included in this public release; they are available on request from Hong-Xuan Jiang (masterjoe2000@outlook.com).
 
@@ -469,7 +467,7 @@ use the radiative post-processing `athenak_rt`, please also cite Yang et al. (20
   title   = {An End-to-End Numerical Framework for Tidal Disruption Events with {AthenaK}},
   journal = {The Astrophysical Journal Supplement Series},
   year    = {2026},
-  note    = {in revision},
+  note    = {accepted},
   archivePrefix = {arXiv},
   eprint  = {2609.37859}
 }
@@ -518,7 +516,7 @@ package uses MESA opacity tables, see [`docs/athenak_rt.md`](athenak_rt-User-Gui
 | Outputs and analysis scripts | [`outputs_and_analysis.md`](TDE-Outputs-and-Analysis), [`bin/README_ANALYSIS.md`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/TDE/bin/README_ANALYSIS.md) |
 | Radiative post-processing | [`docs/athenak_rt.md`](athenak_rt-User-Guide), [`athenak_rt/README.md`](athenak_rt) |
 | Remap | [`../remap_usage.md`](Remap-Usage), [`../wiki/Remapping.md`](Remapping) |
-| LAT | [`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping), [`../lat_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/lat_implementation_note.pdf) |
+| LAT | [`../wiki/Local-Adaptive-Time-Stepping.md`](Local-Adaptive-Time-Stepping) |
 | Multigrid self-gravity | [`../wiki/Multigrid-Self-Gravity.md`](Multigrid-Self-Gravity) |
-| Tabulated EOS | [`../wiki/Tabulated-EOS.md`](Tabulated-EOS), [`../eos_tables.md`](EOS-Tables), [`../eos_implementation_note.pdf`](https://github.com/HongxuanJiang/athenak-transients/blob/main/docs/eos_implementation_note.pdf) |
+| Tabulated EOS | [`../wiki/Tabulated-EOS.md`](Tabulated-EOS), [`../eos_tables.md`](EOS-Tables) |
 | Dual energy | [`../wiki/Dual-Energy.md`](Dual-Energy) |
